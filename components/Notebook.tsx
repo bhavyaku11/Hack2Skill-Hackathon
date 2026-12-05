@@ -17,28 +17,9 @@ export function Notebook({
 }: NotebookProps) {
   let learnerTurns = 0;
   let hints = 0;
-  const isFreshStart = transcript.length === 1;
 
   return (
-    <main className="pen-border rounded-md bg-[#FFFDF7] p-5 flex flex-col min-h-[460px]">
-      {isFreshStart && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded border border-[#1C2433]/20 bg-[#FAF8F2] px-3 py-2 text-xs text-[#4A5468]">
-          <span>
-            <strong className="text-[#1C2433]">1.</strong> Read the array{" "}
-            <span className="lg:hidden">above</span>
-            <span className="hidden lg:inline">on the left</span>
-          </span>
-          <span aria-hidden="true">→</span>
-          <span>
-            <strong className="text-[#1C2433]">2.</strong> Explain each step below
-          </span>
-          <span aria-hidden="true">→</span>
-          <span>
-            <strong className="text-[#1C2433]">3.</strong> Get guided hints &amp; replay
-          </span>
-        </div>
-      )}
-
+    <main className="pen-border rounded-md bg-[#FFFDF7] p-4 sm:p-5 flex flex-col min-h-[280px] sm:min-h-[340px]">
       <div
         className="flex-1 space-y-4"
         aria-live="polite"

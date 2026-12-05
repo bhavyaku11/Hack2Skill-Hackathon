@@ -90,7 +90,7 @@ export function Composer({
         disabled={loading}
         rows={4}
         maxLength={MAX_INPUT_CHARS}
-        placeholder="Write your step-by-step trace here… (⌘/Ctrl + Enter to submit)"
+        placeholder="Write your steps here… (⌘/Ctrl + Enter to submit)"
         className="w-full pen-border rounded bg-white p-3 text-sm sm:text-[15px] text-[#1C2433] placeholder:text-[#4A5468]/70 disabled:bg-[#F1F1EE]"
       />
 
