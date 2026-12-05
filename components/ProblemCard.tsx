@@ -1,5 +1,7 @@
-import React from "react";
-import { CONCEPT_ARRAY, CONCEPT_TARGET, LEARNING_NOTES } from "@/lib/concept";
+"use client";
+
+import React, { useState } from "react";
+import { CONCEPT_ARRAY, CONCEPT_TARGET } from "@/lib/concept";
 import { ArrayStrip } from "./ArrayStrip";
 
 interface ProblemCardProps {
@@ -15,10 +17,20 @@ const SIMPLE_CHECKLIST = [
   "Total middle elements inspected",
 ];
 
+const KEY_FACTS = [
+  "Sorted ascending",
+  "0-based indexing",
+  "Distinct elements",
+  "O(log n) time",
+  "O(1) space",
+];
+
 export function ProblemCard({
   hasSubmitted = false,
   mirrorSlot,
 }: ProblemCardProps) {
+  const [rulesOpen, setRulesOpen] = useState(false);
+
   return (
     <>
       {/* Mobile sticky bar: keeps array and target visible at all times */}
@@ -67,24 +79,74 @@ export function ProblemCard({
           </ol>
         </div>
 
-        <details className="border-t-[1.5px] border-dashed border-[#1C2433]/30 pt-3.5">
-          <summary className="cursor-pointer text-xs font-semibold text-[#1C2433] py-1">
-            New to Binary Search? Read quick rules
-          </summary>
-          <div className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#4A5468]">
-            <p>{LEARNING_NOTES.whatIs}</p>
-            <ol className="list-decimal pl-4 space-y-1 text-[#1C2433]">
-              {LEARNING_NOTES.steps.map((step, i) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ol>
-            <ul className="list-disc pl-4 space-y-0.5">
-              {LEARNING_NOTES.importantPoints.map((pt, i) => (
-                <li key={i}>{pt}</li>
-              ))}
-            </ul>
-          </div>
-        </details>
+        <div className="border-t-[1.5px] border-dashed border-[#1C2433]/30 pt-3.5">
+          <button
+            type="button"
+            aria-expanded={rulesOpen}
+            aria-controls="binary-search-quick-rules"
+            onClick={() => setRulesOpen((open) => !open)}
+            className="w-full min-h-[40px] cursor-pointer select-none flex items-center justify-between gap-2 rounded border border-[#1C2433]/35 bg-[#FAF8F2] px-3 py-2 text-left text-xs font-semibold text-[#1C2433] hover:bg-[#F1EDE0]"
+          >
+            <span>New to Binary Search? Quick rules</span>
+            <span className="font-mono text-[#4A5468]" aria-hidden="true">
+              {rulesOpen ? "Hide ▾" : "Show ▸"}
+            </span>
+          </button>
+
+          {rulesOpen && (
+            <div
+              id="binary-search-quick-rules"
+              className="mt-3 space-y-3 text-xs sm:text-[13px] leading-relaxed text-[#1C2433]"
+            >
+              <p className="text-[#4A5468]">
+                Start with <span className="font-mono font-semibold text-[#0F766E]">low = 0</span> and{" "}
+                <span className="font-mono font-semibold text-[#B4471B]">high = last index</span>.
+                Each step splits the sorted range in half.
+              </p>
+
+              <div className="rounded border border-[#1C2433]/25 bg-[#FFF8DD] px-2.5 py-2 font-mono text-xs font-semibold text-[#1C2433]">
+                mid = floor((low + high) / 2)
+              </div>
+
+              <div className="space-y-1.5 rounded border border-[#1C2433]/20 bg-[#FAF8F2] p-2.5 font-mono text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span>array[mid] == target</span>
+                  <span className="font-sans font-semibold text-[#2F6B3A]">
+                    Target found
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span>array[mid] &lt; target</span>
+                  <span className="font-sans font-semibold text-[#0F766E]">
+                    Right half · <span className="font-mono">low = mid + 1</span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span>array[mid] &gt; target</span>
+                  <span className="font-sans font-semibold text-[#B4471B]">
+                    Left half · <span className="font-mono">high = mid - 1</span>
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#4A5468]">
+                Repeat while <span className="font-mono text-[#1C2433]">low &lt;= high</span>.
+                If <span className="font-mono text-[#1C2433]">low &gt; high</span>, target is absent.
+              </p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {KEY_FACTS.map((fact) => (
+                  <span
+                    key={fact}
+                    className="rounded border border-[#1C2433]/20 bg-[#FAF8F2] px-2 py-0.5 text-xs text-[#4A5468]"
+                  >
+                    {fact}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {hasSubmitted && mirrorSlot && (
           <div className="border-t-[1.5px] border-dashed border-[#1C2433]/30 pt-3.5">
