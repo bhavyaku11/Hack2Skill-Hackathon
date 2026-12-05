@@ -1,0 +1,128 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { CONCEPT_ARRAY, CONCEPT_TARGET } from "@/lib/concept";
+import type { TraceStep } from "@/lib/types";
+import { ArrayStrip } from "./ArrayStrip";
+
+interface ReplayVisualizerProps {
+  steps: TraceStep[];
+}
+
+export function ReplayVisualizer({ steps }: ReplayVisualizerProps) {
+  const [stepIdx, setStepIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!playing || reducedMotion) return;
+    const id = window.setInterval(() => {
+      setStepIdx((prev) => {
+        if (prev >= steps.length - 1) {
+          setPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 1400);
+    return () => window.clearInterval(id);
+  }, [playing, reducedMotion, steps.length]);
+
+  const active = steps[stepIdx] ?? steps[0];
+  if (!active) return null;
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-serif text-lg font-bold text-[#1C2433]">
+          Replay the search
+        </h3>
+        <div className="flex items-center gap-1.5 text-xs">
+          <button
+            type="button"
+            aria-label="Previous step"
+            disabled={stepIdx === 0}
+            onClick={() => {
+              setPlaying(false);
+              setStepIdx((i) => Math.max(0, i - 1));
+            }}
+            className="min-h-[36px] min-w-[36px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-2.5 font-mono font-semibold disabled:opacity-40"
+          >
+            ◀
+          </button>
+          <span className="px-2 font-mono font-semibold tabular-nums text-[#1C2433]">
+            step {stepIdx + 1}/{steps.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Next step"
+            disabled={stepIdx >= steps.length - 1}
+            onClick={() => {
+              setPlaying(false);
+              setStepIdx((i) => Math.min(steps.length - 1, i + 1));
+            }}
+            className="min-h-[36px] min-w-[36px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-2.5 font-mono font-semibold disabled:opacity-40"
+          >
+            ▶
+          </button>
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={() => {
+                if (playing) {
+                  setPlaying(false);
+                } else {
+                  setStepIdx(0);
+                  setPlaying(true);
+                }
+              }}
+              className="min-h-[36px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-3 font-medium text-[#1C2433] hover:bg-[#F1EDE0]"
+            >
+              {playing ? "❚❚ Pause" : "▶ Play"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <ArrayStrip
+        array={CONCEPT_ARRAY}
+        target={CONCEPT_TARGET}
+        low={active.low}
+        mid={active.mid}
+        high={active.high}
+        found={active.found}
+      />
+
+      <p className="mt-2.5 text-sm leading-relaxed text-[#1C2433]">
+        <span className="font-mono font-semibold">
+          low={active.low}, high={active.high} → mid=floor(({active.low}+
+          {active.high})/2)={active.mid}
+        </span>
+        {": "}
+        array[{active.mid}] = <strong>{active.value}</strong>.{" "}
+        {active.decision}.
+      </p>
+      <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-[#4A5468]">
+        <span>
+          <strong className="font-mono text-[#0F766E]">L</strong> = low
+        </span>
+        <span>
+          <strong className="font-mono text-[#1C2433]">M</strong> = mid
+        </span>
+        <span>
+          <strong className="font-mono text-[#B4471B]">H</strong> = high
+        </span>
+        <span>Hatched = eliminated half</span>
+      </div>
+    </div>
+  );
+}

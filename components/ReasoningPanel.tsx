@@ -18,14 +18,14 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
   return (
     <dl className="space-y-2.5 text-sm">
       <div>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <dt className="text-xs font-semibold text-[#4A5468]">
           Intent
         </dt>
         <dd className="font-mono text-[#1C2433]">{reasoning.intent}</dd>
       </div>
 
       <div>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <dt className="text-xs font-semibold text-[#4A5468]">
           Matched so far
         </dt>
         <dd className="text-[#1C2433]">
@@ -36,7 +36,7 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
       </div>
 
       <div>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <dt className="text-xs font-semibold text-[#4A5468]">
           First gap
         </dt>
         <dd className="font-semibold text-[#1C2433]">
@@ -47,7 +47,7 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
       </div>
 
       <div>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <dt className="text-xs font-semibold text-[#4A5468]">
           Misconception detected
         </dt>
         <dd className="text-[#1C2433]">
@@ -60,7 +60,7 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
       </div>
 
       <div>
-        <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <dt className="text-xs font-semibold text-[#4A5468]">
           Decision (by code FSM)
         </dt>
         <dd className="font-mono text-[#1C2433]">
@@ -71,7 +71,7 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
 
       <div className="flex flex-wrap gap-3 pt-1">
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+          <dt className="text-xs font-semibold text-[#4A5468]">
             Answer-leak firewall
           </dt>
           <dd className="font-semibold text-[#2F6B3A]">
@@ -79,7 +79,7 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+          <dt className="text-xs font-semibold text-[#4A5468]">
             Evidence check
           </dt>
           <dd

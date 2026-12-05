@@ -64,7 +64,7 @@ export function Composer({
     >
       <label
         htmlFor="learner-explanation"
-        className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#4A5468]"
+        className="mb-1.5 block text-xs font-semibold text-[#4A5468]"
       >
         Your explanation (Turn {Math.min(turn + 1, maxTurns)} of {maxTurns})
       </label>

@@ -43,9 +43,10 @@ export function Notebook({ transcript, loading, composerSlot }: NotebookProps) {
         {loading && (
           <div
             role="status"
+            aria-busy="true"
             className="flex items-center gap-2 text-xs font-medium text-[#4A5468]"
           >
-            <span className="animate-pulse font-mono">●●●</span>
+            <span className="font-mono" aria-hidden="true">…</span>
             <span>Midpoint is reading your trace…</span>
           </div>
         )}

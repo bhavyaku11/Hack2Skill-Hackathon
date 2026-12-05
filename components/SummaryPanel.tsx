@@ -35,7 +35,7 @@ export function SummaryPanel({
       className="mt-5 grid gap-4 lg:grid-cols-2"
     >
       <div className="pen-border rounded-md bg-[#FFFDF7] p-5">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#4A5468]">
+        <div className="mb-2 text-xs font-semibold text-[#4A5468]">
           Run complete · Understanding summary
         </div>
 
@@ -52,7 +52,7 @@ export function SummaryPanel({
         </p>
 
         <div className="mt-4 rounded-r-md border-y-[1.5px] border-r-[1.5px] border-[#1C2433]/25 border-l-[5px] border-l-[#F2B705] bg-[#FFF8DD] p-3.5">
-          <div className="text-xs font-bold uppercase tracking-wide text-[#1C2433]">
+          <div className="text-xs font-bold text-[#1C2433]">
             Your next step · {summary.nextStepTitle}
           </div>
           <p className="mt-1 text-sm text-[#1C2433] leading-relaxed">

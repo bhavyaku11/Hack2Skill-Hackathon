@@ -5,8 +5,11 @@ import { Composer } from "@/components/Composer";
 import { Notebook } from "@/components/Notebook";
 import { ProblemCard } from "@/components/ProblemCard";
 import { ReasoningPanel } from "@/components/ReasoningPanel";
+import { ReplayVisualizer } from "@/components/ReplayVisualizer";
 import { SessionRail } from "@/components/SessionRail";
 import { SummaryPanel } from "@/components/SummaryPanel";
+import { TraceDiff } from "@/components/TraceDiff";
+import { TraceMirror } from "@/components/TraceMirror";
 import type { TutorResponsePayload } from "@/lib/types";
 
 export default function HomePage() {
@@ -114,7 +117,14 @@ export default function HomePage() {
       ) : session ? (
         <>
           <div className="grid gap-4 lg:grid-cols-[310px_1fr_270px]">
-            <ProblemCard />
+            <ProblemCard
+              mirrorSlot={
+                <TraceMirror
+                  claims={session.mirrorClaims}
+                  status={session.stateSummary.status}
+                />
+              }
+            />
 
             <Notebook
               transcript={session.transcript}
@@ -140,6 +150,17 @@ export default function HomePage() {
               summary={session.summaryData}
               loading={loading}
               onNewRun={() => void startNewRun()}
+              replaySlot={
+                <ReplayVisualizer steps={session.summaryData.referenceSteps} />
+              }
+              traceDiffSlot={
+                <TraceDiff
+                  referenceSteps={session.summaryData.referenceSteps}
+                  foundIndex={session.summaryData.foundIndex}
+                  inspected={session.summaryData.inspected}
+                  claims={session.mirrorClaims}
+                />
+              }
             />
           )}
         </>
