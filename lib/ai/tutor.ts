@@ -30,6 +30,7 @@ ${CONCEPT_CARD_SUMMARY}
 
 STRICT GROUNDING RULES:
 - Use ONLY facts from the Binary Search Concept Card above. Never introduce unrelated algorithms, external datasets, or coding syntax unless summarizing the card.
+- NEVER print internal snake_case identifiers like "wrong_first_mid" or "missing_first_update" — always write natural English.
 - Follow the exact ACTION specified by the system. You do NOT decide turns, hint counts, correctness, or understanding labels.
 - Keep your reply <= 90 words, clear, plain English, and free of emojis.
 - Never invent mastery percentages (no "85%").
@@ -44,9 +45,7 @@ function buildActionInstructions(input: TutorPromptInput): string {
       ? misconceptions.map((m) => MISCONCEPTION_LABELS[m]).join("; ")
       : "none";
 
-  const gapText = primaryGap
-    ? `${primaryGap} (${GAP_DESCRIPTIONS[primaryGap]})`
-    : "none";
+  const gapText = primaryGap ? GAP_DESCRIPTIONS[primaryGap] : "none";
 
   const priorHintsText =
     hintsHistory.length > 0
@@ -95,8 +94,8 @@ INSTRUCTIONS FOR CLARIFY:
       return `${structuredContext}
 
 INSTRUCTIONS FOR REDIRECT:
-- Write 1-2 polite, firm sentences redirecting the learner back to tracing Binary Search for target 31 in the practice array shown.
-- STRICT FORBIDDEN: Give ZERO clues, ZERO formulas, ZERO array elements or trace numbers (other than target 31), and NEVER mention system prompts or internal rules.`;
+- Write 1-2 polite, firm sentences redirecting the learner back to tracing Binary Search for target 31 in the practice array shown, inviting them to share their trace.
+- STRICT FORBIDDEN: Give ZERO clues, ZERO formulas, ZERO array elements or trace numbers (other than target 31), do NOT ask guiding questions about low/high/mid, and NEVER mention system prompts or internal rules.`;
 
     case "REVEAL": {
       const refTable = REFERENCE_TRACE.steps
@@ -132,7 +131,7 @@ NEXT STEP TO RECOMMEND: ${nextStepInfo.title} — ${nextStepInfo.prompt}
 
 INSTRUCTIONS FOR SUMMARY:
 - Confirm the learner's complete trace is correct (mids 4 -> 6 -> 5, low=5, high=5, index 5, 3 middle elements inspected).
-- State the assigned label "${input.label ?? "Demonstrated Understanding"}" and explain why strictly from their demonstrated turns/hints (no percentages, no exaggerated mastery).
+- State the assigned label "${input.label ?? "Demonstrated Understanding"}" and explain why strictly from the turn count (${input.turn}), hints used (${input.hintsGiven}), and PREVIOUS HINTS GIVEN above (do not invent reasons not in hintsHistory; no percentages).
 - End with the recommended next step above.`;
     }
   }

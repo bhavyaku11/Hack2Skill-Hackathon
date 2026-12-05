@@ -76,8 +76,8 @@ CLASSIFICATION RULES:
    - initialLow/initialHigh: initial bounds before Iteration 1 (e.g. 0 and 8).
    - mids: sequence of middle indices checked across iterations.
    - midValues: array values at those mid indices.
-   - lowUpdates: new values assigned to low after comparisons (e.g. 5). Do not include initialLow=0 here.
-   - highUpdates: new values assigned to high after comparisons (e.g. 5). Do not include initialHigh=8 here.
+   - lowUpdates: ONLY numbers the learner explicitly assigned to low as an update (e.g., "low = 5", "set low to 5", "low becomes 5"). Do NOT infer lowUpdates from vague phrases like "go right" or "ends at index 5", and do NOT include initialLow=0 here.
+   - highUpdates: ONLY numbers the learner explicitly assigned to high as an update (e.g., "high = 5", "set high to 5"). Do NOT include initialHigh=8 here.
    - finalIndex: final index where target is said to be found.
    - inspectedCount: total number of middle elements/elements claimed to be inspected.
 3. needsClarification:
