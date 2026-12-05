@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+:root {
+  --paper: #f7f4ec;
+  --paper-grid: #e6e0d0;
+  --card: #fffdf7;
+  --ink: #1c2433;
+  --ink-soft: #4a5468;
+  --low: #0f766e;
+  --high: #b4471b;
+  --mid: #f2b705;
+  --found: #2f6b3a;
+}
+
+.bg-graph-paper {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.pen-border {
+  border: 1.5px solid var(--ink);
+}
+
+.cell-gone {
+  opacity: 0.38;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(28, 36, 51, 0.14) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+a:focus-visible,
+button:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

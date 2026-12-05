@@ -1,0 +1,149 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { Composer } from "@/components/Composer";
+import { Notebook } from "@/components/Notebook";
+import { ProblemCard } from "@/components/ProblemCard";
+import { ReasoningPanel } from "@/components/ReasoningPanel";
+import { SessionRail } from "@/components/SessionRail";
+import { SummaryPanel } from "@/components/SummaryPanel";
+import type { TutorResponsePayload } from "@/lib/types";
+
+export default function HomePage() {
+  const [session, setSession] = useState<TutorResponsePayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const startNewRun = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/tutor", {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        throw new Error("Could not initialise a tutoring session.");
+      }
+      const data = (await res.json()) as TutorResponsePayload;
+      setSession(data);
+    } catch {
+      setErrorMsg(
+        "Could not start the tutoring session. Please reload or retry."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void startNewRun();
+  }, [startNewRun]);
+
+  const sendTurn = async (
+    action: "submit" | "show_solution",
+    message?: string
+  ) => {
+    if (!session) return;
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          stateToken: session.stateToken,
+          action,
+          message,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(
+          typeof data?.error === "string"
+            ? data.error
+            : "Unable to process this turn. Starting a fresh run may help."
+        );
+        if (data?.resetRequired) {
+          await startNewRun();
+        }
+        return;
+      }
+      setSession(data as TutorResponsePayload);
+    } catch {
+      setErrorMsg(
+        "Network error while contacting the tutor. Please check your connection and retry."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+      <SessionRail
+        turn={session?.stateSummary.turn ?? 0}
+        maxTurns={session?.stateSummary.maxTurns ?? 3}
+        hintsGiven={session?.stateSummary.hintsGiven ?? 0}
+        maxHints={session?.stateSummary.maxHints ?? 2}
+        clarificationUsed={session?.stateSummary.clarificationUsed ?? false}
+        fallbackMode={session?.fallbackMode ?? false}
+        status={session?.stateSummary.status ?? "active"}
+      />
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border-[1.5px] border-[#B4471B] bg-[#FFF4EE] px-4 py-2.5 text-sm text-[#1C2433]"
+        >
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => void startNewRun()}
+            className="min-h-[36px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-3 py-1 text-xs font-semibold"
+          >
+            Start New Run
+          </button>
+        </div>
+      )}
+
+      {!session && loading ? (
+        <div className="pen-border rounded-md bg-[#FFFDF7] p-8 text-center text-sm text-[#4A5468]">
+          Loading Binary Search Concept Card…
+        </div>
+      ) : session ? (
+        <>
+          <div className="grid gap-4 lg:grid-cols-[310px_1fr_270px]">
+            <ProblemCard />
+
+            <Notebook
+              transcript={session.transcript}
+              loading={loading}
+              composerSlot={
+                <Composer
+                  status={session.stateSummary.status}
+                  turn={session.stateSummary.turn}
+                  maxTurns={session.stateSummary.maxTurns}
+                  loading={loading}
+                  onSubmit={(msg) => void sendTurn("submit", msg)}
+                  onShowSolution={() => void sendTurn("show_solution")}
+                  onNewRun={() => void startNewRun()}
+                />
+              }
+            />
+
+            <ReasoningPanel reasoning={session.reasoning} />
+          </div>
+
+          {session.summaryData && (
+            <SummaryPanel
+              summary={session.summaryData}
+              loading={loading}
+              onNewRun={() => void startNewRun()}
+            />
+          )}
+        </>
+      ) : null}
+    </div>
+  );
+}

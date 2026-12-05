@@ -1,0 +1,59 @@
+import React from "react";
+import type { TranscriptEntry } from "@/lib/types";
+import { MessageNote } from "./MessageNote";
+
+interface NotebookProps {
+  transcript: TranscriptEntry[];
+  loading: boolean;
+  composerSlot: React.ReactNode;
+}
+
+export function Notebook({ transcript, loading, composerSlot }: NotebookProps) {
+  let learnerTurns = 0;
+  let hints = 0;
+
+  return (
+    <main className="pen-border rounded-md bg-[#FFFDF7] p-4 flex flex-col min-h-[460px]">
+      <div
+        className="flex-1 space-y-4"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
+        {transcript.map((entry, idx) => {
+          let turnNumber: number | undefined;
+          let hintNumber: number | undefined;
+          if (entry.role === "learner") {
+            learnerTurns += 1;
+            turnNumber = learnerTurns;
+          }
+          if (entry.kind === "hint_1" || entry.kind === "hint_2") {
+            hints += 1;
+            hintNumber = hints;
+          }
+          return (
+            <MessageNote
+              key={idx}
+              entry={entry}
+              turnNumber={turnNumber}
+              hintNumber={hintNumber}
+            />
+          );
+        })}
+
+        {loading && (
+          <div
+            role="status"
+            className="flex items-center gap-2 text-xs font-medium text-[#4A5468]"
+          >
+            <span className="animate-pulse font-mono">●●●</span>
+            <span>Midpoint is reading your trace…</span>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 border-t-[1.5px] border-[#1C2433] pt-3">
+        {composerSlot}
+      </div>
+    </main>
+  );
+}
