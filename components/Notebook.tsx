@@ -24,7 +24,9 @@ export function Notebook({
       {isFreshStart && (
         <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded border border-[#1C2433]/20 bg-[#FAF8F2] px-3 py-2 text-xs text-[#4A5468]">
           <span>
-            <strong className="text-[#1C2433]">1.</strong> Read the array on the left
+            <strong className="text-[#1C2433]">1.</strong> Read the array{" "}
+            <span className="lg:hidden">above</span>
+            <span className="hidden lg:inline">on the left</span>
           </span>
           <span aria-hidden="true">→</span>
           <span>

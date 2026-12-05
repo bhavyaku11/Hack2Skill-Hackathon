@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { buildInitialPayload, handleTutorPost } from "@/lib/orchestrator";
+import { registerRunVersionShared } from "@/lib/shared-store";
 
 export async function GET() {
-  return NextResponse.json(buildInitialPayload(), { status: 200 });
+  const payload = buildInitialPayload();
+  await registerRunVersionShared(payload.stateSummary.runId, 0);
+  return NextResponse.json(payload, { status: 200 });
 }
 
 export async function POST(request: Request) {

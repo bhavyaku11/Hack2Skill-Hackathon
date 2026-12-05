@@ -16,10 +16,14 @@ import { createInitialState, getMaxHints, INTRO_PROMPT_TEXT, stepRun } from "./e
 import { emptyClaims, gradeClaims, mergeClaims } from "./grader";
 import { detectGuardIntent, sanitizeInput } from "./guard";
 import {
-  claimTurnVersion,
-  markRunEnded,
+  checkRateLimitShared,
+  claimTurnVersionShared,
+  markRunEndedShared,
+  registerRunVersionShared,
+  releaseTurnVersionShared,
+} from "./shared-store";
+import {
   registerRunVersion,
-  releaseTurnVersion,
   signState,
   verifyState,
 } from "./state-token";
@@ -154,7 +158,15 @@ export async function handleTutorPost(
   rawBody: unknown,
   deps: HandleTutorPostDeps = {}
 ): Promise<OrchestratorResult> {
-  if (!deps.skipRateLimit && !checkRateLimit(deps.clientIp ?? "unknown")) {
+  if (
+    !deps.skipRateLimit &&
+    !(await checkRateLimitShared(
+      deps.clientIp ?? "unknown",
+      RATE_LIMIT_MAX_REQUESTS,
+      RATE_LIMIT_WINDOW_MS,
+      checkRateLimit
+    ))
+  ) {
     return {
       status: 429,
       body: { error: "Too many requests. Please pause a few seconds and retry." },
@@ -172,7 +184,9 @@ export async function handleTutorPost(
   const { stateToken, message, action } = parsedBody.data;
 
   if (action === "new_run") {
-    return { status: 200, body: buildInitialPayload() };
+    const initial = buildInitialPayload();
+    await registerRunVersionShared(initial.stateSummary.runId, 0);
+    return { status: 200, body: initial };
   }
 
   if (!stateToken) {
@@ -206,7 +220,7 @@ export async function handleTutorPost(
     };
   }
 
-  if (!claimTurnVersion(state.runId, state.turn)) {
+  if (!(await claimTurnVersionShared(state.runId, state.turn))) {
     return {
       status: 409,
       body: {
@@ -365,7 +379,7 @@ export async function handleTutorPost(
   };
 
   if (finalState.status === "ended") {
-    markRunEnded(finalState.runId);
+    await markRunEndedShared(finalState.runId);
   }
 
   return {
@@ -392,7 +406,7 @@ export async function handleTutorPost(
     },
   };
   } catch (err) {
-    releaseTurnVersion(state.runId, state.turn);
+    await releaseTurnVersionShared(state.runId, state.turn);
     throw err;
   }
 }
