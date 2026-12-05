@@ -55,9 +55,9 @@ export class GeminiAiClient implements AiClient {
   constructor() {
     this.apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
     this.primaryModel =
-      process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+      process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
     this.fallbackModel =
-      process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-2.5-flash-lite";
+      process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.5-flash-lite";
   }
 
   async generateStructuredJson<T>(req: StructuredAiRequest<T>): Promise<T> {
@@ -72,7 +72,7 @@ export class GeminiAiClient implements AiClient {
         : [this.primaryModel, this.primaryModel];
 
     let lastError: unknown;
-    const timeoutMs = req.timeoutMs ?? 12000;
+    const timeoutMs = req.timeoutMs ?? 15000;
 
     for (const model of modelsToTry) {
       const controller = new AbortController();
