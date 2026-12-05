@@ -14,6 +14,11 @@ export function TraceDiff({
   inspected,
   claims,
 }: TraceDiffProps) {
+  const hasAnyAttempt =
+    claims.mids.length > 0 ||
+    claims.finalIndex !== null ||
+    claims.inspectedCount !== null;
+
   return (
     <div className="border-t-[1.5px] border-dashed border-[#1C2433]/30 pt-4">
       <h3 className="mb-2 text-xs font-semibold text-[#4A5468]">
@@ -57,16 +62,22 @@ export function TraceDiff({
                   </td>
                   <td
                     className={`py-1.5 font-bold ${
-                      stepOk ? "text-[#2F6B3A]" : "text-[#B4471B]"
+                      stepOk
+                        ? "text-[#2F6B3A]"
+                        : !hasAnyAttempt
+                          ? "font-normal text-[#4A5468]"
+                          : "text-[#B4471B]"
                     }`}
                   >
                     {stepOk
                       ? "✓"
-                      : midMatched
-                        ? "✗ bound"
-                        : claims.mids[idx] !== undefined
-                          ? `✗ (${claims.mids[idx]})`
-                          : "—"}
+                      : !hasAnyAttempt
+                        ? "not tried"
+                        : midMatched
+                          ? "✗ bound"
+                          : claims.mids[idx] !== undefined
+                            ? `✗ (${claims.mids[idx]})`
+                            : "—"}
                   </td>
                 </tr>
               );
@@ -82,10 +93,18 @@ export function TraceDiff({
             className={
               claims.finalIndex === foundIndex
                 ? "text-[#2F6B3A] font-bold"
-                : "text-[#B4471B] font-bold"
+                : !hasAnyAttempt
+                  ? "text-[#4A5468]"
+                  : "text-[#B4471B] font-bold"
             }
           >
-            ({claims.finalIndex === foundIndex ? "✓" : `yours: ${claims.finalIndex ?? "—"}`})
+            (
+            {claims.finalIndex === foundIndex
+              ? "✓"
+              : !hasAnyAttempt
+                ? "not tried"
+                : `yours: ${claims.finalIndex ?? "—"}`}
+            )
           </span>
         </span>
         <span>
@@ -94,10 +113,18 @@ export function TraceDiff({
             className={
               claims.inspectedCount === inspected
                 ? "text-[#2F6B3A] font-bold"
-                : "text-[#B4471B] font-bold"
+                : !hasAnyAttempt
+                  ? "text-[#4A5468]"
+                  : "text-[#B4471B] font-bold"
             }
           >
-            ({claims.inspectedCount === inspected ? "✓" : `yours: ${claims.inspectedCount ?? "—"}`})
+            (
+            {claims.inspectedCount === inspected
+              ? "✓"
+              : !hasAnyAttempt
+                ? "not tried"
+                : `yours: ${claims.inspectedCount ?? "—"}`}
+            )
           </span>
         </span>
       </div>

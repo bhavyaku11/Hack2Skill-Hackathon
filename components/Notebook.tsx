@@ -5,10 +5,16 @@ import { MessageNote } from "./MessageNote";
 interface NotebookProps {
   transcript: TranscriptEntry[];
   loading: boolean;
+  loadingText?: string;
   composerSlot: React.ReactNode;
 }
 
-export function Notebook({ transcript, loading, composerSlot }: NotebookProps) {
+export function Notebook({
+  transcript,
+  loading,
+  loadingText = "Midpoint is reading your trace…",
+  composerSlot,
+}: NotebookProps) {
   let learnerTurns = 0;
   let hints = 0;
   const isFreshStart = transcript.length === 1;
@@ -64,7 +70,7 @@ export function Notebook({ transcript, loading, composerSlot }: NotebookProps) {
             className="flex items-center gap-2 text-xs font-medium text-[#4A5468]"
           >
             <span className="font-mono" aria-hidden="true">…</span>
-            <span>Midpoint is reading your trace…</span>
+            <span>{loadingText}</span>
           </div>
         )}
       </div>

@@ -72,10 +72,13 @@ export class GeminiAiClient implements AiClient {
         : [this.primaryModel, this.primaryModel];
 
     let lastError: unknown;
-    const timeoutMs = req.timeoutMs ?? 15000;
+    const timeoutMs = req.timeoutMs ?? 10000;
 
     for (const model of modelsToTry) {
       const controller = new AbortController();
+      const thinkingConfig = model.includes("lite")
+        ? undefined
+        : { thinkingBudget: 0 };
       try {
         const response = await callWithTimeout(
           ai.models.generateContent({
@@ -85,6 +88,7 @@ export class GeminiAiClient implements AiClient {
               abortSignal: controller.signal,
               systemInstruction: req.systemInstruction,
               temperature: req.temperature,
+              ...(thinkingConfig ? { thinkingConfig } : {}),
               responseMimeType: "application/json",
               responseSchema: req.responseSchema,
             },

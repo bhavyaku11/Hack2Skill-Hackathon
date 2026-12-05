@@ -292,7 +292,8 @@ export async function handleTutorPost(
   let tutorText: string;
   let leakCheckPassed = true;
 
-  if (fallbackMode) {
+  // Explicit Show Solution requests trigger immediately without waiting on an LLM call.
+  if (fallbackMode || nextState.endReason === "solution_requested") {
     tutorText = generateFallbackTutorMessage(promptInput);
   } else {
     const reply = await generateTutorReply({

@@ -247,10 +247,10 @@ function formatWorkedReference(): string {
   const rows = REFERENCE_TRACE.steps
     .map(
       (s) =>
-        `Iteration ${s.iter}: low=${s.low}, high=${s.high}, mid=${s.mid}, array[${s.mid}]=${s.value} (${s.decision})`
+        `• Iteration ${s.iter}: low = ${s.low}, high = ${s.high} → mid = ${s.mid}, array[${s.mid}] = ${s.value} (${s.decision})`
     )
-    .join("; ");
-  return `${rows}. Target ${CONCEPT_TARGET} is found at index ${REFERENCE_TRACE.foundIndex} with ${REFERENCE_TRACE.inspected} middle elements inspected.`;
+    .join("\n");
+  return `${rows}\n\nResult: Target ${CONCEPT_TARGET} is found at index ${REFERENCE_TRACE.foundIndex} after inspecting ${REFERENCE_TRACE.inspected} middle elements.`;
 }
 
 /**
@@ -299,13 +299,17 @@ export function generateFallbackTutorMessage(input: TutorPromptInput): string {
   }
 
   if (action === "REVEAL") {
-    const gapNote = primaryGap
-      ? ` Pay special attention to ${GAP_DESCRIPTIONS[primaryGap].toLowerCase()}.`
-      : "";
+    const gapNote =
+      input.endReason === "out_of_turns" && primaryGap
+        ? `\n\nFocus area: ${GAP_DESCRIPTIONS[primaryGap]}.`
+        : "";
+    const nextTitle = input.nextStep
+      ? NEXT_STEP_CATALOG[input.nextStep].title
+      : NEXT_STEP_CATALOG.trace_absent_target.title;
     const nextPrompt = input.nextStep
-      ? ` Next step: ${NEXT_STEP_CATALOG[input.nextStep].prompt}`
-      : "";
-    return `Here is the complete Binary Search trace for ${CONCEPT_TARGET}: ${formatWorkedReference()}${gapNote}${nextPrompt}`;
+      ? NEXT_STEP_CATALOG[input.nextStep].prompt
+      : NEXT_STEP_CATALOG.trace_absent_target.prompt;
+    return `Worked Binary Search trace for ${CONCEPT_TARGET}:\n${formatWorkedReference()}${gapNote}\n\nNext step (${nextTitle}): ${nextPrompt}`;
   }
 
   // SUMMARY

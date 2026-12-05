@@ -15,12 +15,14 @@ import type { TutorResponsePayload } from "@/lib/types";
 export default function HomePage() {
   const [session, setSession] = useState<TutorResponsePayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingAction, setLoadingAction] = useState<"init" | "submit" | "solution">("init");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showReasoning, setShowReasoning] = useState(false);
   const summaryRef = useRef<HTMLDivElement | null>(null);
   const prevEndedRef = useRef(false);
 
   const startNewRun = useCallback(async () => {
+    setLoadingAction("init");
     setLoading(true);
     setErrorMsg(null);
     prevEndedRef.current = false;
@@ -55,7 +57,7 @@ export default function HomePage() {
       ).matches;
       summaryRef.current.scrollIntoView({
         behavior: reduced ? "auto" : "smooth",
-        block: "nearest",
+        block: "start",
       });
     }
     prevEndedRef.current = hasEnded;
@@ -66,6 +68,7 @@ export default function HomePage() {
     message?: string
   ) => {
     if (!session) return;
+    setLoadingAction(action === "show_solution" ? "solution" : "submit");
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -158,45 +161,52 @@ export default function HomePage() {
               }
             />
 
-            <Notebook
-              transcript={session.transcript}
-              loading={loading}
-              composerSlot={
-                <Composer
-                  status={session.stateSummary.status}
-                  turn={session.stateSummary.turn}
-                  maxTurns={session.stateSummary.maxTurns}
-                  loading={loading}
-                  onSubmit={(msg) => void sendTurn("submit", msg)}
-                  onShowSolution={() => void sendTurn("show_solution")}
-                  onNewRun={() => void startNewRun()}
-                />
-              }
-            />
-
-            {showReasoning && <ReasoningPanel reasoning={session.reasoning} />}
-          </div>
-
-          {session.summaryData && (
-            <div ref={summaryRef}>
-              <SummaryPanel
-                summary={session.summaryData}
+            <div className="space-y-4 min-w-0">
+              <Notebook
+                transcript={session.transcript}
                 loading={loading}
-                onNewRun={() => void startNewRun()}
-                replaySlot={
-                  <ReplayVisualizer steps={session.summaryData.referenceSteps} />
+                loadingText={
+                  loadingAction === "solution"
+                    ? "Revealing worked solution…"
+                    : "Midpoint is reading your trace…"
                 }
-                traceDiffSlot={
-                  <TraceDiff
-                    referenceSteps={session.summaryData.referenceSteps}
-                    foundIndex={session.summaryData.foundIndex}
-                    inspected={session.summaryData.inspected}
-                    claims={session.mirrorClaims}
+                composerSlot={
+                  <Composer
+                    status={session.stateSummary.status}
+                    turn={session.stateSummary.turn}
+                    maxTurns={session.stateSummary.maxTurns}
+                    loading={loading}
+                    onSubmit={(msg) => void sendTurn("submit", msg)}
+                    onShowSolution={() => void sendTurn("show_solution")}
+                    onNewRun={() => void startNewRun()}
                   />
                 }
               />
+
+              {session.summaryData && (
+                <div ref={summaryRef}>
+                  <SummaryPanel
+                    summary={session.summaryData}
+                    loading={loading}
+                    onNewRun={() => void startNewRun()}
+                    replaySlot={
+                      <ReplayVisualizer steps={session.summaryData.referenceSteps} />
+                    }
+                    traceDiffSlot={
+                      <TraceDiff
+                        referenceSteps={session.summaryData.referenceSteps}
+                        foundIndex={session.summaryData.foundIndex}
+                        inspected={session.summaryData.inspected}
+                        claims={session.mirrorClaims}
+                      />
+                    }
+                  />
+                </div>
+              )}
             </div>
-          )}
+
+            {showReasoning && <ReasoningPanel reasoning={session.reasoning} />}
+          </div>
         </>
       ) : null}
     </div>

@@ -30,19 +30,17 @@ export function Composer({
   onNewRun,
 }: ComposerProps) {
   const [draft, setDraft] = useState("");
-  const [confirmReveal, setConfirmReveal] = useState(false);
 
   if (status === "ended") {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#4A5468]">
-          Run complete — check your understanding summary and animated replay below, or try again.
+          Run complete — check your summary and animated replay below, or try again.
         </p>
         <button
           type="button"
           onClick={() => {
             setDraft("");
-            setConfirmReveal(false);
             onNewRun();
           }}
           disabled={loading}
@@ -61,7 +59,6 @@ export function Composer({
     if (loading) return;
     const text = draft;
     setDraft("");
-    setConfirmReveal(false);
     onSubmit(text);
   };
 
@@ -118,38 +115,17 @@ export function Composer({
             Submit answer
           </button>
 
-          {!confirmReveal ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReveal(true)}
-              disabled={loading}
-              className="min-h-[44px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-4 py-2 text-sm font-medium text-[#1C2433] hover:bg-[#F1EDE0] disabled:opacity-60"
-            >
-              Show solution
-            </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmReveal(false);
-                  onShowSolution();
-                }}
-                disabled={loading}
-                className="min-h-[44px] cursor-pointer pen-border rounded bg-[#FFF4EE] px-3.5 py-2 text-sm font-semibold text-[#B4471B] hover:bg-[#FCE6DA]"
-              >
-                Confirm reveal (ends run)
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReveal(false)}
-                disabled={loading}
-                className="min-h-[44px] cursor-pointer px-2.5 py-2 text-sm text-[#4A5468] underline"
-              >
-                Cancel
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setDraft("");
+              onShowSolution();
+            }}
+            disabled={loading}
+            className="min-h-[44px] cursor-pointer pen-border rounded bg-[#FFFDF7] px-4 py-2 text-sm font-medium text-[#1C2433] hover:bg-[#F1EDE0] disabled:opacity-60"
+          >
+            Show solution
+          </button>
         </div>
 
         <span className="font-mono text-xs text-[#4A5468] tabular-nums">
@@ -159,10 +135,10 @@ export function Composer({
 
       <p className="mt-2 text-xs text-[#4A5468]">
         {currentStep === 1
-          ? "Step 1 of 3 · Submit your try, get a targeted hint if needed, or click Show solution."
+          ? "Step 1 of 3 · Submit your try for guided hints, or click Show solution to see the worked trace."
           : currentStep === 2
             ? "Step 2 of 3 · Refine your trace using the guidance above, or click Show solution."
-            : "Final step (3 of 3) · Submit your complete trace, or reveal the worked solution."}
+            : "Final step (3 of 3) · Submit your complete trace, or click Show solution."}
       </p>
     </form>
   );

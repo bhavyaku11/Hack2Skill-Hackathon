@@ -32,7 +32,7 @@ export function SummaryPanel({
   return (
     <section
       aria-label="Understanding Summary"
-      className="mt-5 grid gap-4 lg:grid-cols-2"
+      className="grid gap-4"
     >
       <div className="pen-border rounded-md bg-[#FFFDF7] p-5">
         <div className="mb-2 text-xs font-semibold text-[#4A5468]">
