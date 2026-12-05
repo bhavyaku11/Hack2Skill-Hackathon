@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export const INTRO_PROMPT_TEXT =
-  "Walk me through how Binary Search finds 31 in the array on the left — use plain sentences, steps, or a table. You have 3 tries, and I'll guide you with hints if you get stuck.";
+  "Walk me through how Binary Search finds 31 in the sorted array shown — use plain sentences, steps, or a table. You have 3 tries, and I'll guide you with hints if you get stuck.";
 
 export function createInitialState(runId?: string): RunState {
   return {

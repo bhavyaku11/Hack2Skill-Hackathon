@@ -205,7 +205,10 @@ export default function HomePage() {
                 <div ref={summaryRef}>
                   <SummaryVisualCard
                     replaySlot={
-                      <ReplayVisualizer steps={session.summaryData.referenceSteps} />
+                      <ReplayVisualizer
+                        steps={session.summaryData.referenceSteps}
+                        recommendedNextStep={session.summaryData.nextStepId}
+                      />
                     }
                     traceDiffSlot={
                       <TraceDiff

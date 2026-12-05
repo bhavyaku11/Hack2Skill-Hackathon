@@ -22,9 +22,11 @@ export function ArrayStrip({
   compact = false,
 }: ArrayStripProps) {
   const hasPointers = low !== undefined && high !== undefined && mid !== undefined;
-  const cellDim = compact ? "w-8 h-9 text-xs" : "w-10 h-10 sm:w-11 sm:h-11 text-sm";
-  const idxWidth = compact ? "w-8 text-xs" : "w-10 sm:w-11 text-xs";
-  const rowGap = compact ? "gap-[3px]" : "gap-1";
+  const cellDim = compact
+    ? "w-8 h-9 text-xs"
+    : "w-8 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 text-xs sm:text-sm";
+  const idxWidth = compact ? "w-8 text-xs" : "w-8 sm:w-10 md:w-11 text-xs";
+  const rowGap = compact ? "gap-[3px]" : "gap-[3px] sm:gap-1";
 
   return (
     <div className="overflow-x-auto pb-1">

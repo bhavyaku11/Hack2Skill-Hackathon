@@ -32,7 +32,11 @@ export function Composer({
   if (status === "ended") {
     return (
       <p className="text-sm text-[#4A5468]">
-        Run complete — see your summary, next step, and <strong className="font-semibold text-[#1C2433]">Start New Run</strong> on the left, and step through the replay below.
+        Run complete — see your summary, next step, and{" "}
+        <strong className="font-semibold text-[#1C2433]">Start New Run</strong>{" "}
+        <span className="lg:hidden">above</span>
+        <span className="hidden lg:inline">on the left</span>, and step through
+        the replay below.
       </p>
     );
   }
