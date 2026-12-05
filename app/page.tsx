@@ -7,7 +7,10 @@ import { ProblemCard } from "@/components/ProblemCard";
 import { ReasoningPanel } from "@/components/ReasoningPanel";
 import { ReplayVisualizer } from "@/components/ReplayVisualizer";
 import { SessionRail } from "@/components/SessionRail";
-import { SummaryPanel } from "@/components/SummaryPanel";
+import {
+  SummaryOutcomeCard,
+  SummaryVisualCard,
+} from "@/components/SummaryPanel";
 import { TraceDiff } from "@/components/TraceDiff";
 import { TraceMirror } from "@/components/TraceMirror";
 import type { TutorResponsePayload } from "@/lib/types";
@@ -57,7 +60,7 @@ export default function HomePage() {
       ).matches;
       summaryRef.current.scrollIntoView({
         behavior: reduced ? "auto" : "smooth",
-        block: "start",
+        block: "nearest",
       });
     }
     prevEndedRef.current = hasEnded;
@@ -151,15 +154,31 @@ export default function HomePage() {
                 : "lg:grid-cols-[364px_1fr]"
             }`}
           >
-            <ProblemCard
-              hasSubmitted={session.stateSummary.turn > 0}
-              mirrorSlot={
-                <TraceMirror
-                  claims={session.mirrorClaims}
-                  status={session.stateSummary.status}
+            <div className="space-y-4 min-w-0">
+              <ProblemCard
+                hasSubmitted={
+                  session.stateSummary.status === "active"
+                    ? session.stateSummary.turn > 0
+                    : session.mirrorClaims.mids.length > 0 ||
+                      session.mirrorClaims.finalIndex !== null ||
+                      session.mirrorClaims.inspectedCount !== null
+                }
+                mirrorSlot={
+                  <TraceMirror
+                    claims={session.mirrorClaims}
+                    status={session.stateSummary.status}
+                  />
+                }
+              />
+
+              {session.summaryData && (
+                <SummaryOutcomeCard
+                  summary={session.summaryData}
+                  loading={loading}
+                  onNewRun={() => void startNewRun()}
                 />
-              }
-            />
+              )}
+            </div>
 
             <div className="space-y-4 min-w-0">
               <Notebook
@@ -185,10 +204,7 @@ export default function HomePage() {
 
               {session.summaryData && (
                 <div ref={summaryRef}>
-                  <SummaryPanel
-                    summary={session.summaryData}
-                    loading={loading}
-                    onNewRun={() => void startNewRun()}
+                  <SummaryVisualCard
                     replaySlot={
                       <ReplayVisualizer steps={session.summaryData.referenceSteps} />
                     }

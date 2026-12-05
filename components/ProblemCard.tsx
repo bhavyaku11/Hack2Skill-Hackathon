@@ -33,8 +33,8 @@ export function ProblemCard({
 
   return (
     <>
-      {/* Mobile sticky bar: keeps array and target visible at all times */}
-      <div className="sticky top-0 z-20 mb-3 pen-border rounded-md bg-[#FFFDF7] p-3 lg:hidden">
+      {/* Mobile compact header strip */}
+      <div className="mb-3 pen-border rounded-md bg-[#FFFDF7] p-3 lg:hidden">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[#4A5468]">
             Practice problem
@@ -49,8 +49,8 @@ export function ProblemCard({
         <ArrayStrip array={CONCEPT_ARRAY} target={CONCEPT_TARGET} compact />
       </div>
 
-      {/* Desktop pinned card + full details */}
-      <aside className="pen-border rounded-md bg-[#FFFDF7] p-5 h-fit space-y-4 lg:sticky lg:top-4">
+      {/* Desktop fixed-position card */}
+      <aside className="pen-border rounded-md bg-[#FFFDF7] p-5 h-fit space-y-4">
         <div>
           <div className="mb-1 text-xs font-semibold text-[#4A5468]">
             Practice problem · 0-indexed array
