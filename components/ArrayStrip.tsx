@@ -22,15 +22,16 @@ export function ArrayStrip({
   compact = false,
 }: ArrayStripProps) {
   const hasPointers = low !== undefined && high !== undefined && mid !== undefined;
-  const cellDim = compact ? "w-8 h-8 text-xs" : "w-10 h-10 sm:w-11 sm:h-11 text-sm";
-  const idxWidth = compact ? "w-8 text-[11px]" : "w-10 sm:w-11 text-xs";
+  const cellDim = compact ? "w-8 h-9 text-xs" : "w-10 h-10 sm:w-11 sm:h-11 text-sm";
+  const idxWidth = compact ? "w-8 text-xs" : "w-10 sm:w-11 text-xs";
+  const rowGap = compact ? "gap-[3px]" : "gap-1";
 
   return (
     <div className="overflow-x-auto pb-1">
       <div className="inline-block min-w-max">
         {/* Zero-based index row */}
         <div
-          className="mb-1 flex gap-1 font-mono text-[#4A5468]"
+          className={`mb-1 flex ${rowGap} font-mono text-[#4A5468]`}
           aria-hidden="true"
         >
           {array.map((_, idx) => (
@@ -42,7 +43,7 @@ export function ArrayStrip({
 
         {/* Array cells */}
         <div
-          className="flex gap-1 font-mono"
+          className={`flex ${rowGap} font-mono`}
           role="list"
           aria-label={`Sorted array of ${array.length} elements`}
         >
@@ -80,7 +81,7 @@ export function ArrayStrip({
 
         {/* Optional L / M / H pointer row */}
         {hasPointers && (
-          <div className="mt-1.5 flex gap-1 font-mono text-xs font-bold">
+          <div className={`mt-1.5 flex ${rowGap} font-mono text-xs font-bold`}>
             {array.map((_, idx) => {
               const tags: React.ReactNode[] = [];
               if (idx === low) {

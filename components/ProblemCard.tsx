@@ -39,7 +39,7 @@ export function ProblemCard({ mirrorSlot }: ProblemCardProps) {
         </h2>
 
         <div className="hidden lg:block">
-          <ArrayStrip array={CONCEPT_ARRAY} target={CONCEPT_TARGET} />
+          <ArrayStrip array={CONCEPT_ARRAY} target={CONCEPT_TARGET} compact />
         </div>
 
         <div className="mt-4">

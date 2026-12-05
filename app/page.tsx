@@ -116,7 +116,7 @@ export default function HomePage() {
         </div>
       ) : session ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-[310px_1fr_270px]">
+          <div className="grid gap-4 lg:grid-cols-[356px_1fr_260px]">
             <ProblemCard
               mirrorSlot={
                 <TraceMirror
