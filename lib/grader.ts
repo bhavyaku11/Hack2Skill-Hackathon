@@ -92,15 +92,31 @@ function dedupePreserveOrder(values: number[]): number[] {
   return out;
 }
 
-function mergeSequence(prev: number[], next: number[], expectedFirst: number): number[] {
+function mergeSequence(
+  prev: number[],
+  next: number[],
+  expectedSeq: readonly number[]
+): number[] {
   if (next.length === 0) return [...prev];
   // If learner previously gave a wrong start and now starts cleanly on the expected path, replace.
-  if (prev.length > 0 && prev[0] !== expectedFirst && next[0] === expectedFirst) {
+  if (prev.length > 0 && prev[0] !== expectedSeq[0] && next[0] === expectedSeq[0]) {
     return dedupePreserveOrder(next);
   }
   // If the latest response already contains the complete 3-step sequence, prefer it.
-  if (next.length >= 3 && next[0] === expectedFirst) {
+  if (next.length >= 3 && next[0] === expectedSeq[0]) {
     return dedupePreserveOrder(next);
+  }
+  // Allow correcting a wrong later step (e.g. [4, 5] -> [6, 5] => [4, 6, 5])
+  if (prev[0] === expectedSeq[0] && next[0] === expectedSeq[1]) {
+    return dedupePreserveOrder([prev[0], ...next]);
+  }
+  if (
+    prev.length >= 2 &&
+    prev[0] === expectedSeq[0] &&
+    prev[1] === expectedSeq[1] &&
+    next[0] === expectedSeq[2]
+  ) {
+    return dedupePreserveOrder([prev[0], prev[1], ...next]);
   }
   return dedupePreserveOrder([...prev, ...next]);
 }
@@ -124,8 +140,8 @@ export function mergeClaims(prev: LearnerClaims, next: LearnerClaims): LearnerCl
   return {
     initialLow: next.initialLow !== null ? next.initialLow : prev.initialLow,
     initialHigh: next.initialHigh !== null ? next.initialHigh : prev.initialHigh,
-    mids: mergeSequence(prev.mids, next.mids, expectedMids[0]),
-    midValues: mergeSequence(prev.midValues, next.midValues, expectedVals[0]),
+    mids: mergeSequence(prev.mids, next.mids, expectedMids),
+    midValues: mergeSequence(prev.midValues, next.midValues, expectedVals),
     lowUpdates: mergeUpdateArray(prev.lowUpdates, next.lowUpdates, 5),
     highUpdates: mergeUpdateArray(prev.highUpdates, next.highUpdates, 5),
     finalIndex: next.finalIndex !== null ? next.finalIndex : prev.finalIndex,
@@ -233,14 +249,26 @@ export function detectDeterministicMisconceptions(
     found.add("wrong_mid_formula");
   }
 
+  // Strip negated or discarded-half phrases ("eliminate/discard the left half", "don't go left")
+  // before checking whether the learner claimed the wrong search direction.
+  const directionSurface = lower
+    .replace(
+      /\b(?:discard(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|drop(?:s|ped|ping)?|ignor(?:e|es|ed|ing)|skip(?:s|ped|ping)?|exclud(?:e|es|ed|ing)|remov(?:e|es|ed|ing)|reject(?:s|ed|ing)?|rul(?:e|es|ed|ing)\s+out)\s+(?:the\s+|that\s+|this\s+)?(?:left|right)\s+half\b/g,
+      " "
+    )
+    .replace(
+      /\b(?:don'?t|do\s+not|never|not)\s+(?:go|move|search)\s+(?:to\s+)?(?:the\s+)?(?:left|right)(?:\s+half)?\b/g,
+      " "
+    );
+
   if (
     /\b(?:23|mid\s*=?\s*4)\b[^.\n]{0,45}\b(?:go\s+left|search\s+(?:the\s+)?left|left\s+half|set\s+high\s*=|high\s*=\s*[0-4])\b/i.test(
-      lower
+      directionSurface
     ) ||
     /\b23\s*(?:>|is\s+(?:greater|bigger|larger)\s+than)\s*31\b/i.test(lower) ||
     /\b31\s*(?:<|is\s+(?:smaller|less)\s+than)\s*23\b/i.test(lower) ||
     /\b(?:38|mid\s*=?\s*6)\b[^.\n]{0,45}\b(?:go\s+right|search\s+(?:the\s+)?right|right\s+half|set\s+low\s*=|low\s*=\s*[6-9])\b/i.test(
-      lower
+      directionSurface
     ) ||
     /\b38\s*(?:<|is\s+(?:smaller|less)\s+than)\s*31\b/i.test(lower) ||
     /\b31\s*(?:>|is\s+(?:greater|bigger|larger)\s+than)\s*38\b/i.test(lower)

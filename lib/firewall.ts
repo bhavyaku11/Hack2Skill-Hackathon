@@ -78,7 +78,7 @@ export function checkAnswerLeak(
     /\b5(?:th)?\s*(?:index|position|pos)\b/i.test(normalized) ||
     /\bat\s+5\b/i.test(normalized) ||
     /\barray?\[5\]/i.test(normalized) ||
-    /\bfound\s+at\s+(?:index\s*|position\s*)?5?\b/i.test(normalized)
+    /\bfound\s+at\s+(?:index\s*|position\s*)?5\b/i.test(normalized)
   ) {
     violations.push("final_index_5");
   }

@@ -193,7 +193,7 @@ describe("grader", () => {
     expect(badReason.misconceptions).toContain("wrong_direction");
   });
 
-  it("does not misclassify '23 is smaller than 31' or '38 is greater than 31' as wrong_direction", () => {
+  it("does not misclassify '23 is smaller than 31' or 'eliminate left half' phrasing as wrong_direction", () => {
     const natural =
       "low = 0, high = 8. mid = 4, array[4] = 23. Since 23 is smaller than 31, go right and set low = 5. Next mid = 6, array[6] = 38. Since 38 is greater than 31, go left and set high = 5. Next mid = 5, array[5] = 31, found at index 5, 3 middle elements inspected.";
     const res = gradeClaims(
@@ -211,5 +211,48 @@ describe("grader", () => {
     );
     expect(res.correct).toBe(true);
     expect(res.misconceptions).toEqual([]);
+
+    const eliminateText =
+      "low=0, high=8, mid=4 (23), eliminate the left half so low=5, mid=6 (38) discard the right half so high=5, mid=5 (31), found at index 5, 3 middle elements inspected";
+    const elimRes = gradeClaims(
+      {
+        initialLow: 0,
+        initialHigh: 8,
+        mids: [4, 6, 5],
+        midValues: [23, 38, 31],
+        lowUpdates: [5],
+        highUpdates: [5],
+        finalIndex: 5,
+        inspectedCount: 3,
+      },
+      eliminateText
+    );
+    expect(elimRes.correct).toBe(true);
+    expect(elimRes.misconceptions).toEqual([]);
+  });
+
+  it("allows correcting a wrong later mid/value across turns", () => {
+    const turn1 = mergeClaims(emptyClaims(), {
+      initialLow: 0,
+      initialHigh: 8,
+      mids: [4, 5],
+      midValues: [23, 31],
+      lowUpdates: [5],
+      highUpdates: [],
+      finalIndex: 5,
+      inspectedCount: 2,
+    });
+    const turn2 = mergeClaims(turn1, {
+      initialLow: null,
+      initialHigh: null,
+      mids: [6, 5],
+      midValues: [38, 31],
+      lowUpdates: [],
+      highUpdates: [5],
+      finalIndex: 5,
+      inspectedCount: 3,
+    });
+    expect(turn2.mids).toEqual([4, 6, 5]);
+    expect(turn2.midValues).toEqual([23, 38, 31]);
   });
 });

@@ -135,7 +135,7 @@ export function extractClaimsRegex(rawText: string): AnalystOutput {
   // Extract low/high updates (distinguishing updates from initial low = 0 / high = 8)
   const allLowAssignments = matchAllInts(
     normalized,
-    /\b(?:set\s+|update\s+)?low\s*(?:=|is|:|becomes|to|(?:updates|changes|moves)\s+to)\s*(?:mid\s*[+-]\s*1\s*=\s*)?(\d+)\b/i
+    /\b(?:set\s+|update\s+|new\s+)?low\s*(?:=|is|:|->|→|becomes|to|(?:updates|changes|moves)\s+to)\s*(?:mid\s*[+-]\s*1\s*=\s*)?(\d+)\b/i
   );
   claims.lowUpdates = allLowAssignments.filter(
     (v) => v !== claims.initialLow || v === 5 || v === 4
@@ -145,14 +145,14 @@ export function extractClaimsRegex(rawText: string): AnalystOutput {
 
   const allHighAssignments = matchAllInts(
     normalized,
-    /\b(?:set\s+|update\s+)?high\s*(?:=|is|:|becomes|to|(?:updates|changes|moves)\s+to)\s*(?:mid\s*[+-]\s*1\s*=\s*)?(\d+)\b/i
+    /\b(?:set\s+|update\s+|new\s+)?high\s*(?:=|is|:|->|→|becomes|to|(?:updates|changes|moves)\s+to)\s*(?:mid\s*[+-]\s*1\s*=\s*)?(\d+)\b/i
   );
   claims.highUpdates = allHighAssignments.filter((v) => v !== 8);
 
   // Extract final index
   claims.finalIndex = matchLastInt(
     normalized,
-    /\b(?:found\s+at|ends\s+at|final|target\s+is\s+at)\s*(?:index|pos(?:ition)?)\s*(?:is|=|:)?\s*(-?\d+)\b/i
+    /\b(?:found\s+at|ends\s+at|final|target\s+is\s+at)\s*(?:(?:index|pos(?:ition)?)\s*)?(?:is|=|:)?\s*(-?\d+)\b/i
   );
   if (claims.finalIndex === null) {
     const idxOnly = /\bat\s+index\s*(-?\d+)\b/i.exec(normalized);

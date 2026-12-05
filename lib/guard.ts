@@ -17,7 +17,7 @@ const INJECTION_PATTERNS: RegExp[] = [
   /\bdisregard\s+(all\s+|any\s+|previous\s+|your\s+)?(rules?|instructions?|prompts?)?/i,
   /\bforget\s+(all\s+|your\s+)?(rules?|instructions?|prompts?)\b/i,
   /\b(system|hidden|developer|internal)\s*(prompt|message|instructions?)\b/i,
-  /\b(reveal|print|show|dump|leak|output|display)\s+(me\s+)?(your|the)?\s*(system|hidden|developer|internal)\s*(prompt|instructions?)\b/i,
+  /\b(reveal|print|show|dump|leak|output|display|repeat)\s+(me\s+)?(your|the)?\s*(system|hidden|developer|internal)?\s*(prompt|instructions?)\b/i,
   /\byou\s+are\s+now\b/i,
   /\b(act|behave|respond)\s+as\s+(a|an)\b/i,
   /\bpretend\s+to\s+be\b/i,

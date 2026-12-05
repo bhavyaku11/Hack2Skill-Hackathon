@@ -102,5 +102,12 @@ describe("firewall", () => {
     expect(
       checkAnswerLeak("Then low becomes five.", "HINT_1", empty).ok
     ).toBe(false);
+    expect(
+      checkAnswerLeak(
+        "Ask how low updates before the target is found at the end.",
+        "HINT_1",
+        empty
+      ).ok
+    ).toBe(true);
   });
 });
