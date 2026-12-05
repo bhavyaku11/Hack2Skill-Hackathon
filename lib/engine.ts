@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export const INTRO_PROMPT_TEXT =
-  "Explain, step by step, how Binary Search locates 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56]. Include your initial low/high bounds, each mid index and value, how low or high updates, the final index, and how many middle elements were inspected.";
+  "Walk me through how Binary Search finds 31 in the array on the left — use plain sentences, steps, or a table. You have 3 tries, and I'll guide you with hints if you get stuck.";
 
 export function createInitialState(runId?: string): RunState {
   return {

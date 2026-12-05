@@ -13,6 +13,13 @@ interface ComposerProps {
   onNewRun: () => void;
 }
 
+const BLANK_TEMPLATE = `Initial bounds: low = , high = 
+Step 1: mid = , array[mid] =  -> update 
+Step 2: mid = , array[mid] =  -> update 
+Step 3: mid = , array[mid] = 
+Final index: 
+Middle elements inspected: `;
+
 export function Composer({
   status,
   turn,
@@ -29,7 +36,7 @@ export function Composer({
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#4A5468]">
-          This run is complete. Start a fresh run to test another explanation or scenario.
+          Run complete — check your understanding summary and animated replay below, or try again.
         </p>
         <button
           type="button"
@@ -47,6 +54,9 @@ export function Composer({
     );
   }
 
+  const currentStep = Math.min(turn + 1, maxTurns);
+  const showBlankTemplate = turn === 0 && draft.trim().length === 0;
+
   const submitCurrent = () => {
     if (loading) return;
     const text = draft;
@@ -62,12 +72,25 @@ export function Composer({
         submitCurrent();
       }}
     >
-      <label
-        htmlFor="learner-explanation"
-        className="mb-1.5 block text-xs font-semibold text-[#4A5468]"
-      >
-        Your explanation (Turn {Math.min(turn + 1, maxTurns)} of {maxTurns})
-      </label>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        <label
+          htmlFor="learner-explanation"
+          className="block text-xs font-semibold text-[#4A5468]"
+        >
+          Your explanation (Try {currentStep} of {maxTurns})
+        </label>
+        {showBlankTemplate && (
+          <button
+            type="button"
+            onClick={() => setDraft(BLANK_TEMPLATE)}
+            disabled={loading}
+            className="cursor-pointer rounded border border-[#1C2433]/40 bg-[#FAF8F2] px-2.5 py-1 text-xs font-medium text-[#1C2433] hover:bg-[#F1EDE0]"
+          >
+            Use blank template
+          </button>
+        )}
+      </div>
+
       <textarea
         id="learner-explanation"
         value={draft}
@@ -79,10 +102,10 @@ export function Composer({
           }
         }}
         disabled={loading}
-        rows={3}
+        rows={4}
         maxLength={MAX_INPUT_CHARS}
-        placeholder="Explain the initial low/high, each mid and value, how low or high changes, final index, and count… (⌘/Ctrl + Enter to submit)"
-        className="w-full pen-border rounded bg-white p-2.5 text-sm sm:text-[15px] text-[#1C2433] placeholder:text-[#4A5468]/70 disabled:bg-[#F1F1EE]"
+        placeholder="Write your step-by-step trace here… (⌘/Ctrl + Enter to submit)"
+        className="w-full pen-border rounded bg-white p-3 text-sm sm:text-[15px] text-[#1C2433] placeholder:text-[#4A5468]/70 disabled:bg-[#F1F1EE]"
       />
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -133,6 +156,14 @@ export function Composer({
           {draft.length}/{MAX_INPUT_CHARS}
         </span>
       </div>
+
+      <p className="mt-2 text-xs text-[#4A5468]">
+        {currentStep === 1
+          ? "Step 1 of 3 · Submit your try, get a targeted hint if needed, or click Show solution."
+          : currentStep === 2
+            ? "Step 2 of 3 · Refine your trace using the guidance above, or click Show solution."
+            : "Final step (3 of 3) · Submit your complete trace, or reveal the worked solution."}
+      </p>
     </form>
   );
 }

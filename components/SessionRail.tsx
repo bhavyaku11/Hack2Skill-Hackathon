@@ -8,6 +8,9 @@ interface SessionRailProps {
   clarificationUsed: boolean;
   fallbackMode: boolean;
   status: "active" | "ended";
+  showReasoning: boolean;
+  hasReasoning: boolean;
+  onToggleReasoning: () => void;
 }
 
 function DotTrack({
@@ -53,9 +56,12 @@ export function SessionRail({
   clarificationUsed,
   fallbackMode,
   status,
+  showReasoning,
+  hasReasoning,
+  onToggleReasoning,
 }: SessionRailProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-[#1C2433] pb-3 mb-4">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-[#1C2433] pb-3.5 mb-5">
       <div className="flex flex-wrap items-center gap-2.5">
         <span
           className="font-mono pen-border rounded bg-[#FFFDF7] px-2 py-0.5 text-sm font-bold"
@@ -87,11 +93,24 @@ export function SessionRail({
       <div className="flex flex-wrap items-center gap-4">
         <DotTrack used={turn} total={maxTurns} label="Turns" />
         <DotTrack used={hintsGiven} total={maxHints} label="Hints" />
-        <DotTrack
-          used={clarificationUsed ? 1 : 0}
-          total={1}
-          label="Clarify"
-        />
+        {clarificationUsed && (
+          <span className="pen-border rounded-full bg-[#F1F1EE] px-2.5 py-0.5 text-xs font-medium text-[#1C2433]">
+            Clarify 1/1
+          </span>
+        )}
+        <button
+          type="button"
+          aria-expanded={showReasoning}
+          onClick={onToggleReasoning}
+          className={`min-h-[36px] cursor-pointer pen-border rounded px-3 py-1 text-xs font-semibold transition-colors ${
+            showReasoning
+              ? "bg-[#1C2433] text-[#F7F4EC]"
+              : "bg-[#FFFDF7] text-[#1C2433] hover:bg-[#F1EDE0]"
+          }`}
+        >
+          {showReasoning ? "Hide AI reasoning" : "AI reasoning"}
+          {!showReasoning && hasReasoning ? " ●" : ""}
+        </button>
       </div>
     </header>
   );

@@ -65,7 +65,8 @@ function ReasoningBody({ reasoning }: ReasoningPanelProps) {
         </dt>
         <dd className="font-mono text-[#1C2433]">
           {reasoning.action} · turn {reasoning.turn}/3 · hints{" "}
-          {reasoning.hintsGiven}/{reasoning.clarificationUsed ? 1 : 2}
+          {reasoning.hintsGiven}/{reasoning.clarificationUsed ? 1 : 2} · clarify{" "}
+          {reasoning.clarificationUsed ? 1 : 0}/1
         </dd>
       </div>
 

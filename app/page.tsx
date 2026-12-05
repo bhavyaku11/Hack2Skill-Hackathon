@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Composer } from "@/components/Composer";
 import { Notebook } from "@/components/Notebook";
 import { ProblemCard } from "@/components/ProblemCard";
@@ -16,10 +16,14 @@ export default function HomePage() {
   const [session, setSession] = useState<TutorResponsePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showReasoning, setShowReasoning] = useState(false);
+  const summaryRef = useRef<HTMLDivElement | null>(null);
+  const prevEndedRef = useRef(false);
 
   const startNewRun = useCallback(async () => {
     setLoading(true);
     setErrorMsg(null);
+    prevEndedRef.current = false;
     try {
       const res = await fetch("/api/tutor", {
         method: "GET",
@@ -42,6 +46,20 @@ export default function HomePage() {
   useEffect(() => {
     void startNewRun();
   }, [startNewRun]);
+
+  useEffect(() => {
+    const hasEnded = Boolean(session?.summaryData);
+    if (hasEnded && !prevEndedRef.current && summaryRef.current) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      summaryRef.current.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+    prevEndedRef.current = hasEnded;
+  }, [session?.summaryData]);
 
   const sendTurn = async (
     action: "submit" | "show_solution",
@@ -83,7 +101,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div
+      className={`mx-auto p-4 sm:p-6 ${
+        showReasoning ? "max-w-7xl" : "max-w-6xl"
+      }`}
+    >
       <SessionRail
         turn={session?.stateSummary.turn ?? 0}
         maxTurns={session?.stateSummary.maxTurns ?? 3}
@@ -92,6 +114,9 @@ export default function HomePage() {
         clarificationUsed={session?.stateSummary.clarificationUsed ?? false}
         fallbackMode={session?.fallbackMode ?? false}
         status={session?.stateSummary.status ?? "active"}
+        showReasoning={showReasoning}
+        hasReasoning={Boolean(session?.reasoning)}
+        onToggleReasoning={() => setShowReasoning((v) => !v)}
       />
 
       {errorMsg && (
@@ -116,8 +141,15 @@ export default function HomePage() {
         </div>
       ) : session ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-[356px_1fr_260px]">
+          <div
+            className={`grid gap-5 ${
+              showReasoning
+                ? "lg:grid-cols-[356px_1fr_276px]"
+                : "lg:grid-cols-[364px_1fr]"
+            }`}
+          >
             <ProblemCard
+              hasSubmitted={session.stateSummary.turn > 0}
               mirrorSlot={
                 <TraceMirror
                   claims={session.mirrorClaims}
@@ -142,26 +174,28 @@ export default function HomePage() {
               }
             />
 
-            <ReasoningPanel reasoning={session.reasoning} />
+            {showReasoning && <ReasoningPanel reasoning={session.reasoning} />}
           </div>
 
           {session.summaryData && (
-            <SummaryPanel
-              summary={session.summaryData}
-              loading={loading}
-              onNewRun={() => void startNewRun()}
-              replaySlot={
-                <ReplayVisualizer steps={session.summaryData.referenceSteps} />
-              }
-              traceDiffSlot={
-                <TraceDiff
-                  referenceSteps={session.summaryData.referenceSteps}
-                  foundIndex={session.summaryData.foundIndex}
-                  inspected={session.summaryData.inspected}
-                  claims={session.mirrorClaims}
-                />
-              }
-            />
+            <div ref={summaryRef}>
+              <SummaryPanel
+                summary={session.summaryData}
+                loading={loading}
+                onNewRun={() => void startNewRun()}
+                replaySlot={
+                  <ReplayVisualizer steps={session.summaryData.referenceSteps} />
+                }
+                traceDiffSlot={
+                  <TraceDiff
+                    referenceSteps={session.summaryData.referenceSteps}
+                    foundIndex={session.summaryData.foundIndex}
+                    inspected={session.summaryData.inspected}
+                    claims={session.mirrorClaims}
+                  />
+                }
+              />
+            </div>
           )}
         </>
       ) : null}
