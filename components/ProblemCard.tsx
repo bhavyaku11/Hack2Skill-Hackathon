@@ -109,22 +109,22 @@ export function ProblemCard({
               </div>
 
               <div className="space-y-1.5 rounded border border-[#1C2433]/20 bg-[#FAF8F2] p-2.5 font-mono text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span>array[mid] == target</span>
+                <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                  <span>arr[mid] == target</span>
                   <span className="font-sans font-semibold text-[#2F6B3A]">
                     Target found
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span>array[mid] &lt; target</span>
-                  <span className="font-sans font-semibold text-[#0F766E]">
-                    Right half · <span className="font-mono">low = mid + 1</span>
+                <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                  <span>arr[mid] &lt; target</span>
+                  <span className="font-semibold text-[#0F766E]">
+                    low = mid + 1 <span className="font-sans font-normal">(right)</span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span>array[mid] &gt; target</span>
-                  <span className="font-sans font-semibold text-[#B4471B]">
-                    Left half · <span className="font-mono">high = mid - 1</span>
+                <div className="flex items-center justify-between gap-2 whitespace-nowrap">
+                  <span>arr[mid] &gt; target</span>
+                  <span className="font-semibold text-[#B4471B]">
+                    high = mid - 1 <span className="font-sans font-normal">(left)</span>
                   </span>
                 </div>
               </div>

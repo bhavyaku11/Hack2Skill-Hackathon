@@ -142,7 +142,7 @@ export default function HomePage() {
       ) : session ? (
         <>
           <div
-            className={`grid gap-5 ${
+            className={`grid items-start gap-5 ${
               showReasoning
                 ? "lg:grid-cols-[356px_1fr_276px]"
                 : "lg:grid-cols-[364px_1fr]"
