@@ -1,5 +1,8 @@
 # Midpoint — The AI Learning Companion (*Teach, Don't Tell*)
 
+**Live Demo:** https://midpoint-five.vercel.app  
+**Repository:** https://github.com/bhavyaku11/Hack2Skill-Hackathon
+
 **Midpoint** is an interactive Socratic AI learning companion built for the **Binary Search Concept Card** (`[3, 8, 12, 17, 23, 31, 38, 42, 56]`, target `31`). Instead of letting an LLM guess correctness or manage rules inside a single monolithic prompt, Midpoint separates **language understanding and teaching** (Gemini API) from **ground-truth grading and interaction rules** (deterministic TypeScript + signed server state).
 
 ---
@@ -138,7 +141,7 @@ Test coverage (`tests/`):
 
 ## 7. Judge Evaluation Guide (3-Minute Demo)
 
-Click **AI reasoning** in the top-right header to inspect intent classification, matched steps, gaps, FSM action, and leak-firewall status live:
+Open the live app at **https://midpoint-five.vercel.app** (or `http://localhost:3000` locally) and click **AI reasoning** in the top-right header to inspect intent classification, matched steps, gaps, FSM action, and leak-firewall status live:
 
 | Scenario | Sample Input | Expected Behavior |
 |---|---|---|
