@@ -22,8 +22,8 @@ describe("state-token", () => {
     const tamperedPayload = Buffer.from(JSON.stringify(decoded)).toString("base64url");
     expect(verifyState(`${tamperedPayload}.${sig}`)).toBeNull();
 
-    // Tamper signature
-    const flippedSig = sig.slice(0, -1) + (sig.endsWith("A") ? "B" : "A");
+    // Tamper signature (flip first character so we never hit base64url trailing padding bits)
+    const flippedSig = (sig.startsWith("A") ? "B" : "A") + sig.slice(1);
     expect(verifyState(`${payload}.${flippedSig}`)).toBeNull();
 
     // Malformed strings

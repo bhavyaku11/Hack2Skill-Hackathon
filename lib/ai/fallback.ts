@@ -2,7 +2,6 @@ import {
   CONCEPT_TARGET,
   GAP_DESCRIPTIONS,
   MISCONCEPTION_LABELS,
-  NEXT_STEP_CATALOG,
 } from "../concept";
 import {
   detectDeterministicMisconceptions,
@@ -301,25 +300,15 @@ export function generateFallbackTutorMessage(input: TutorPromptInput): string {
   if (action === "REVEAL") {
     const gapNote =
       input.endReason === "out_of_turns" && primaryGap
-        ? `\n\nFocus area: ${GAP_DESCRIPTIONS[primaryGap]}.`
+        ? `\n\nFocus area to review: ${GAP_DESCRIPTIONS[primaryGap]}.`
         : "";
-    const nextTitle = input.nextStep
-      ? NEXT_STEP_CATALOG[input.nextStep].title
-      : NEXT_STEP_CATALOG.trace_absent_target.title;
-    const nextPrompt = input.nextStep
-      ? NEXT_STEP_CATALOG[input.nextStep].prompt
-      : NEXT_STEP_CATALOG.trace_absent_target.prompt;
-    return `Worked Binary Search trace for ${CONCEPT_TARGET}:\n${formatWorkedReference()}${gapNote}\n\nNext step (${nextTitle}): ${nextPrompt}`;
+    return `Worked Binary Search trace for ${CONCEPT_TARGET}:\n${formatWorkedReference()}${gapNote}`;
   }
 
   // SUMMARY
   const label = input.label ?? "Developing";
-  const nextPrompt = input.nextStep
-    ? NEXT_STEP_CATALOG[input.nextStep].prompt
-    : NEXT_STEP_CATALOG.trace_absent_target.prompt;
-
   if (label === "Demonstrated Understanding") {
-    return `Label: Demonstrated Understanding. You traced every middle index (4, 6, 5), boundary update (low = 5, high = 5), final index (5), and inspection count (3) correctly before any hints. Next step: ${nextPrompt}`;
+    return "Nice work — your trace is completely accurate (initial low = 0, high = 8; mids 4, 6, 5; values 23, 38, 31; low = 5, high = 5; found at index 5; 3 middle elements inspected) with zero hints needed.";
   }
 
   const gapHint =
@@ -327,5 +316,5 @@ export function generateFallbackTutorMessage(input: TutorPromptInput): string {
       ? ` Note to review: ${MISCONCEPTION_LABELS[misconceptions[0]]}.`
       : "";
 
-  return `Label: ${label}. You reached the correct Binary Search trace (mids 4, 6, 5, final index 5, 3 middle elements inspected) after targeted guidance.${gapHint} Next step: ${nextPrompt}`;
+  return `Well done — you completed the full Binary Search trace (mids 4, 6, 5; values 23, 38, 31; low = 5, high = 5; index 5; 3 middle elements inspected) after targeted guidance.${gapHint}`;
 }

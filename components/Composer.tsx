@@ -10,7 +10,6 @@ interface ComposerProps {
   loading: boolean;
   onSubmit: (message: string) => void;
   onShowSolution: () => void;
-  onNewRun: () => void;
 }
 
 const BLANK_TEMPLATE = `Initial bounds: low = , high = 
@@ -27,28 +26,14 @@ export function Composer({
   loading,
   onSubmit,
   onShowSolution,
-  onNewRun,
 }: ComposerProps) {
   const [draft, setDraft] = useState("");
 
   if (status === "ended") {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#4A5468]">
-          Run complete — check your summary and animated replay below, or try again.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setDraft("");
-            onNewRun();
-          }}
-          disabled={loading}
-          className="min-h-[44px] cursor-pointer rounded bg-[#1C2433] px-5 py-2.5 text-sm font-semibold text-[#F7F4EC] hover:bg-[#2C374D] disabled:opacity-60"
-        >
-          ↻ Start New Run
-        </button>
-      </div>
+      <p className="text-sm text-[#4A5468]">
+        Run complete — see your summary, next step, and <strong className="font-semibold text-[#1C2433]">Start New Run</strong> on the left, and step through the replay below.
+      </p>
     );
   }
 

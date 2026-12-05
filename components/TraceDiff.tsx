@@ -15,9 +15,16 @@ export function TraceDiff({
   claims,
 }: TraceDiffProps) {
   const hasAnyAttempt =
+    claims.initialLow !== null ||
+    claims.initialHigh !== null ||
     claims.mids.length > 0 ||
+    claims.midValues.length > 0 ||
+    claims.lowUpdates.length > 0 ||
+    claims.highUpdates.length > 0 ||
     claims.finalIndex !== null ||
     claims.inspectedCount !== null;
+
+  const boundsOk = claims.initialLow === 0 && claims.initialHigh === 8;
 
   return (
     <div className="border-t-[1.5px] border-dashed border-[#1C2433]/30 pt-4">
@@ -38,15 +45,60 @@ export function TraceDiff({
             </tr>
           </thead>
           <tbody>
+            <tr className="border-b border-[#1C2433]/15">
+              <td className="py-1.5 pr-2">Init</td>
+              <td className="py-1.5 pr-2 tabular-nums">0</td>
+              <td className="py-1.5 pr-2 tabular-nums">8</td>
+              <td className="py-1.5 pr-2">—</td>
+              <td className="py-1.5 pr-2">—</td>
+              <td className="py-1.5 pr-2 font-sans text-xs">
+                Initial bounds
+              </td>
+              <td
+                className={`py-1.5 font-bold ${
+                  boundsOk
+                    ? "text-[#2F6B3A]"
+                    : !hasAnyAttempt
+                      ? "font-normal text-[#4A5468]"
+                      : "text-[#B4471B]"
+                }`}
+              >
+                {boundsOk
+                  ? "✓"
+                  : !hasAnyAttempt
+                    ? "not tried"
+                    : claims.initialLow === null && claims.initialHigh === null
+                      ? "✗ missing"
+                      : `✗ (${claims.initialLow ?? "?"}, ${claims.initialHigh ?? "?"})`}
+              </td>
+            </tr>
             {referenceSteps.map((step, idx) => {
               const midMatched = claims.mids[idx] === step.mid;
+              const valMatched = claims.midValues[idx] === step.value;
               const updateMatched =
                 idx === 0
                   ? claims.lowUpdates.includes(step.nextLow)
                   : idx === 1
                     ? claims.highUpdates.includes(step.nextHigh)
                     : true;
-              const stepOk = midMatched && updateMatched;
+              const stepOk = midMatched && valMatched && updateMatched;
+
+              let statusText = "✓";
+              if (!hasAnyAttempt) {
+                statusText = "not tried";
+              } else if (!midMatched) {
+                statusText =
+                  claims.mids[idx] !== undefined
+                    ? `✗ mid ${claims.mids[idx]}`
+                    : "✗ missing mid";
+              } else if (!valMatched) {
+                statusText =
+                  claims.midValues[idx] !== undefined
+                    ? `✗ val ${claims.midValues[idx]}`
+                    : "✗ missing val";
+              } else if (!updateMatched) {
+                statusText = "✗ bound";
+              }
 
               return (
                 <tr key={step.iter} className="border-b border-[#1C2433]/15">
@@ -69,15 +121,7 @@ export function TraceDiff({
                           : "text-[#B4471B]"
                     }`}
                   >
-                    {stepOk
-                      ? "✓"
-                      : !hasAnyAttempt
-                        ? "not tried"
-                        : midMatched
-                          ? "✗ bound"
-                          : claims.mids[idx] !== undefined
-                            ? `✗ (${claims.mids[idx]})`
-                            : "—"}
+                    {statusText}
                   </td>
                 </tr>
               );

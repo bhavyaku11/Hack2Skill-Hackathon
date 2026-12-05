@@ -197,7 +197,6 @@ export default function HomePage() {
                     loading={loading}
                     onSubmit={(msg) => void sendTurn("submit", msg)}
                     onShowSolution={() => void sendTurn("show_solution")}
-                    onNewRun={() => void startNewRun()}
                   />
                 }
               />

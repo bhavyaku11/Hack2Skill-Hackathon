@@ -3,7 +3,6 @@ import {
   CONCEPT_CARD_SUMMARY,
   GAP_DESCRIPTIONS,
   MISCONCEPTION_LABELS,
-  NEXT_STEP_CATALOG,
 } from "../concept";
 import { checkAnswerLeak } from "../firewall";
 import { REFERENCE_TRACE } from "../trace";
@@ -104,35 +103,23 @@ INSTRUCTIONS FOR REDIRECT:
             `Iter ${s.iter}: low=${s.low}, high=${s.high}, mid=${s.mid}, array[${s.mid}]=${s.value} (${s.decision})`
         )
         .join(" | ");
-      const nextStepInfo = input.nextStep
-        ? NEXT_STEP_CATALOG[input.nextStep]
-        : NEXT_STEP_CATALOG.trace_absent_target;
 
       return `${structuredContext}
 
 END REASON: ${input.endReason ?? "out_of_turns"}
-FINAL SYSTEM LABEL: ${input.label ?? "Getting Started"}
 OFFICIAL REFERENCE SOLUTION: ${refTable}. Found at index ${REFERENCE_TRACE.foundIndex}; ${REFERENCE_TRACE.inspected} middle elements inspected.
-NEXT STEP TO RECOMMEND: ${nextStepInfo.title} — ${nextStepInfo.prompt}
 
 INSTRUCTIONS FOR REVEAL:
-- Clearly present the complete worked solution (all 3 iterations, final index 5, 3 middle elements inspected), briefly highlighting ${gapText}.
-- Include the assigned label "${input.label ?? "Getting Started"}" with a brief evidence-based reason and conclude with the exact recommended next step. Do NOT invent percentages.`;
+- Present the complete worked solution concisely (initial low=0, high=8, all 3 iterations, final index 5, 3 middle elements inspected), briefly highlighting ${gapText}.
+- Do NOT repeat a "Final Label" or "Next Step" section here — the summary card already displays those.`;
     }
 
     case "SUMMARY": {
-      const nextStepInfo = input.nextStep
-        ? NEXT_STEP_CATALOG[input.nextStep]
-        : NEXT_STEP_CATALOG.trace_absent_target;
       return `${structuredContext}
 
-FINAL SYSTEM LABEL: ${input.label ?? "Demonstrated Understanding"} (already decided by code — do not alter)
-NEXT STEP TO RECOMMEND: ${nextStepInfo.title} — ${nextStepInfo.prompt}
-
 INSTRUCTIONS FOR SUMMARY:
-- Confirm the learner's complete trace is correct (mids 4 -> 6 -> 5, low=5, high=5, index 5, 3 middle elements inspected).
-- State the assigned label "${input.label ?? "Demonstrated Understanding"}" and explain why strictly from the turn count (${input.turn}), hints used (${input.hintsGiven}), and PREVIOUS HINTS GIVEN above (do not invent reasons not in hintsHistory; no percentages).
-- End with the recommended next step above.`;
+- Write 1-2 warm, concise sentences confirming the learner's complete trace is accurate (mids 4 -> 6 -> 5, values 23 -> 38 -> 31, low=5, high=5, index 5, 3 middle elements inspected) and noting whether hints were used (${input.hintsGiven}).
+- Do NOT repeat a "Final Label" or "Next Step" section here (the summary card displays the authoritative label and next step), and do NOT invent percentages.`;
     }
   }
 }

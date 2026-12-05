@@ -25,9 +25,12 @@ export function registerRunVersion(runId: string, expectedTurn = 0): void {
 }
 
 /**
- * Atomically verifies that the token's turn matches the server's latest known
- * version for this run (when present on this instance) and advances it before
- * processing, blocking stale token replay and concurrent duplicate submissions.
+ * Best-effort, per-instance turn-version tracking: when this server instance has
+ * seen the run before, verifies that the token's turn matches the latest version
+ * and advances it atomically before processing, blocking stale token replay and
+ * duplicate submissions within that instance. In multi-instance serverless
+ * deployments (e.g. Vercel without shared KV/Redis), cross-instance replay checks
+ * fall back to stateless HMAC signature and turn-cap verification.
  */
 export function claimTurnVersion(runId: string, tokenTurn: number): boolean {
   const store = getRunVersionStore();
