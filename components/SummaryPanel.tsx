@@ -1,5 +1,6 @@
 import React from "react";
 import type { SummaryData, UnderstandingLabel } from "@/lib/types";
+import { MathText } from "./MathFormula";
 
 interface SummaryPanelProps {
   summary: SummaryData;
@@ -54,10 +55,10 @@ export function SummaryOutcomeCard({
 
       <div className="mt-4 rounded-r-md border-y-[1.5px] border-r-[1.5px] border-[#1C2433]/25 border-l-[5px] border-l-[#F2B705] bg-[#FFF8DD] p-3">
         <div className="text-xs font-bold text-[#1C2433]">
-          Your next step · {summary.nextStepTitle}
+          Your next step · <MathText text={summary.nextStepTitle} />
         </div>
         <p className="mt-1 text-xs sm:text-sm text-[#1C2433] leading-relaxed">
-          {summary.nextStepPrompt}
+          <MathText text={summary.nextStepPrompt} />
         </p>
       </div>
 

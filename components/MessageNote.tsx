@@ -1,5 +1,6 @@
 import React from "react";
 import type { TranscriptEntry } from "@/lib/types";
+import { MathText } from "./MathFormula";
 
 interface MessageNoteProps {
   entry: TranscriptEntry;
@@ -31,7 +32,9 @@ export function MessageNote({
         <div className="mb-1 text-xs font-bold text-[#1C2433]">
           Hint {hintNumber ?? num} of 2 · {toneLabel}
         </div>
-        <p className="whitespace-pre-wrap leading-relaxed">{entry.text}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          <MathText text={entry.text} />
+        </p>
       </div>
     );
   }
@@ -42,7 +45,9 @@ export function MessageNote({
         <div className="mb-1 text-xs font-bold text-[#4A5468]">
           Quick question · doesn&apos;t use a hint
         </div>
-        <p className="whitespace-pre-wrap leading-relaxed">{entry.text}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          <MathText text={entry.text} />
+        </p>
       </div>
     );
   }
@@ -53,7 +58,9 @@ export function MessageNote({
         <div className="mb-1 text-xs font-bold text-[#4A5468]">
           Redirect · back to the problem
         </div>
-        <p className="whitespace-pre-wrap leading-relaxed">{entry.text}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          <MathText text={entry.text} />
+        </p>
       </div>
     );
   }
@@ -64,7 +71,9 @@ export function MessageNote({
         <div className="mb-1 text-xs font-bold text-[#B4471B]">
           Worked reference solution
         </div>
-        <p className="whitespace-pre-wrap leading-relaxed">{entry.text}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          <MathText text={entry.text} />
+        </p>
       </div>
     );
   }
@@ -75,7 +84,9 @@ export function MessageNote({
         <div className="mb-1 text-xs font-bold text-[#2F6B3A]">
           Midpoint · Run summary
         </div>
-        <p className="whitespace-pre-wrap leading-relaxed">{entry.text}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">
+          <MathText text={entry.text} />
+        </p>
       </div>
     );
   }

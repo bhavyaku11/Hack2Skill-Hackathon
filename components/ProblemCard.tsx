@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CONCEPT_ARRAY, CONCEPT_TARGET } from "@/lib/concept";
 import { ArrayStrip } from "./ArrayStrip";
+import { MidFormulaEquation } from "./MathFormula";
 
 interface ProblemCardProps {
   hasSubmitted?: boolean;
@@ -99,39 +100,66 @@ export function ProblemCard({
               className="mt-3 space-y-3 text-xs sm:text-[13px] leading-relaxed text-[#1C2433]"
             >
               <p className="text-[#4A5468]">
-                Start with <span className="font-mono font-semibold text-[#0F766E]">low = 0</span> and{" "}
-                <span className="font-mono font-semibold text-[#B4471B]">high = last index</span>.
-                Each step splits the sorted range in half.
+                Start with{" "}
+                <span className="font-serif italic font-semibold text-[#0F766E]">
+                  low = 0
+                </span>{" "}
+                and{" "}
+                <span className="font-serif italic font-semibold text-[#B4471B]">
+                  high = n − 1
+                </span>
+                . Each step splits the sorted range in half.
               </p>
 
-              <div className="rounded border border-[#1C2433]/25 bg-[#FFF8DD] px-2.5 py-2 font-mono text-xs font-semibold text-[#1C2433]">
-                mid = floor((low + high) / 2)
+              <div className="flex justify-center rounded border border-[#1C2433]/25 bg-[#FFF8DD] px-3 py-2.5 text-base text-[#1C2433]">
+                <MidFormulaEquation />
               </div>
 
-              <div className="space-y-1.5 rounded border border-[#1C2433]/20 bg-[#FAF8F2] p-2.5 font-mono text-xs">
+              <div className="space-y-1.5 rounded border border-[#1C2433]/20 bg-[#FAF8F2] p-2.5 font-serif text-[13px]">
                 <div className="flex items-center justify-between gap-2 whitespace-nowrap">
-                  <span>arr[mid] == target</span>
-                  <span className="font-sans font-semibold text-[#2F6B3A]">
+                  <span>
+                    <span className="italic">arr</span>[
+                    <span className="italic">mid</span>] ={" "}
+                    <span className="italic">target</span>
+                  </span>
+                  <span className="font-sans text-xs font-semibold text-[#2F6B3A]">
                     Target found
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 whitespace-nowrap">
-                  <span>arr[mid] &lt; target</span>
+                  <span>
+                    <span className="italic">arr</span>[
+                    <span className="italic">mid</span>] &lt;{" "}
+                    <span className="italic">target</span>
+                  </span>
                   <span className="font-semibold text-[#0F766E]">
-                    low = mid + 1 <span className="font-sans font-normal">(right)</span>
+                    <span className="italic">low = mid</span> + 1{" "}
+                    <span className="font-sans text-xs font-normal">(right)</span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 whitespace-nowrap">
-                  <span>arr[mid] &gt; target</span>
+                  <span>
+                    <span className="italic">arr</span>[
+                    <span className="italic">mid</span>] &gt;{" "}
+                    <span className="italic">target</span>
+                  </span>
                   <span className="font-semibold text-[#B4471B]">
-                    high = mid - 1 <span className="font-sans font-normal">(left)</span>
+                    <span className="italic">high = mid</span> − 1{" "}
+                    <span className="font-sans text-xs font-normal">(left)</span>
                   </span>
                 </div>
               </div>
 
               <p className="text-xs text-[#4A5468]">
-                Repeat while <span className="font-mono text-[#1C2433]">low &lt;= high</span>.
-                If <span className="font-mono text-[#1C2433]">low &gt; high</span>, target is absent.
+                Repeat while{" "}
+                <span className="font-serif italic text-sm text-[#1C2433]">
+                  low ≤ high
+                </span>
+                . If{" "}
+                <span className="font-serif italic text-sm text-[#1C2433]">
+                  low &gt; high
+                </span>
+                , target is absent.
               </p>
 
               <div className="flex flex-wrap gap-1.5">

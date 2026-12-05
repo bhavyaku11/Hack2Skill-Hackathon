@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { CONCEPT_ARRAY, CONCEPT_TARGET } from "@/lib/concept";
 import type { TraceStep } from "@/lib/types";
 import { ArrayStrip } from "./ArrayStrip";
+import { MidFormulaEquation } from "./MathFormula";
 
 interface ReplayVisualizerProps {
   steps: TraceStep[];
@@ -102,15 +103,34 @@ export function ReplayVisualizer({ steps }: ReplayVisualizerProps) {
         found={active.found}
       />
 
-      <p className="mt-2.5 text-sm leading-relaxed text-[#1C2433]">
-        <span className="font-mono font-semibold">
-          low={active.low}, high={active.high} → mid=floor(({active.low}+
-          {active.high})/2)={active.mid}
+      <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded border border-[#1C2433]/15 bg-[#FAF8F2] px-3 py-2 text-sm text-[#1C2433]">
+        <span className="font-serif tabular-nums">
+          <span className="italic font-semibold text-[#0F766E]">
+            low = {active.low}
+          </span>
+          {", "}
+          <span className="italic font-semibold text-[#B4471B]">
+            high = {active.high}
+          </span>
         </span>
-        {": "}
-        array[{active.mid}] = <strong>{active.value}</strong>.{" "}
-        {active.decision}.
-      </p>
+        <span aria-hidden="true">→</span>
+        <MidFormulaEquation
+          low={<span className="tabular-nums text-[#0F766E]">{active.low}</span>}
+          high={
+            <span className="tabular-nums text-[#B4471B]">{active.high}</span>
+          }
+          result={active.mid}
+          lowText={String(active.low)}
+          highText={String(active.high)}
+        />
+        <span className="font-serif">
+          · <span className="italic">array</span>[{active.mid}] ={" "}
+          <strong className="tabular-nums">{active.value}</strong>
+        </span>
+        <span className="text-xs sm:text-sm text-[#4A5468]">
+          ({active.decision})
+        </span>
+      </div>
       <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-[#4A5468]">
         <span>
           <strong className="font-mono text-[#0F766E]">L</strong> = low
