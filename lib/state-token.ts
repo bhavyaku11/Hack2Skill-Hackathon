@@ -1,21 +1,77 @@
 import crypto from "node:crypto";
 import { RunStateSchema, type RunState } from "./types";
 
-const globalForSecret = globalThis as unknown as {
+const globalForState = globalThis as unknown as {
   __midpointEphemeralSecret?: string;
+  __midpointRunVersions?: Map<string, number>;
 };
+
+const MAX_TRACKED_RUNS = 2000;
+
+function getRunVersionStore(): Map<string, number> {
+  if (!globalForState.__midpointRunVersions) {
+    globalForState.__midpointRunVersions = new Map<string, number>();
+  }
+  return globalForState.__midpointRunVersions;
+}
+
+export function registerRunVersion(runId: string, expectedTurn = 0): void {
+  const store = getRunVersionStore();
+  if (!store.has(runId) && store.size >= MAX_TRACKED_RUNS) {
+    const oldest = store.keys().next().value;
+    if (oldest) store.delete(oldest);
+  }
+  store.set(runId, expectedTurn);
+}
+
+/**
+ * Atomically verifies that the token's turn matches the server's latest known
+ * version for this run (when present on this instance) and advances it before
+ * processing, blocking stale token replay and concurrent duplicate submissions.
+ */
+export function claimTurnVersion(runId: string, tokenTurn: number): boolean {
+  const store = getRunVersionStore();
+  if (store.has(runId)) {
+    const expected = store.get(runId)!;
+    if (expected !== tokenTurn) {
+      return false;
+    }
+  } else if (store.size >= MAX_TRACKED_RUNS) {
+    const oldest = store.keys().next().value;
+    if (oldest) store.delete(oldest);
+  }
+  store.set(runId, tokenTurn + 1);
+  return true;
+}
+
+export function markRunEnded(runId: string): void {
+  getRunVersionStore().set(runId, -1);
+}
+
+export function releaseTurnVersion(runId: string, previousTurn: number): void {
+  getRunVersionStore().set(runId, previousTurn);
+}
+
+export function resetRunVersionStore(): void {
+  getRunVersionStore().clear();
+}
 
 function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET?.trim();
   if (configured && configured.length >= 16) {
     return configured;
   }
-  if (!globalForSecret.__midpointEphemeralSecret) {
-    globalForSecret.__midpointEphemeralSecret = crypto
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_SECRET (at least 16 characters) must be configured in production."
+    );
+  }
+  if (!globalForState.__midpointEphemeralSecret) {
+    globalForState.__midpointEphemeralSecret = crypto
       .randomBytes(32)
       .toString("hex");
   }
-  return globalForSecret.__midpointEphemeralSecret;
+  return globalForState.__midpointEphemeralSecret;
 }
 
 function computeHmac(payloadB64: string, secret: string): Buffer {

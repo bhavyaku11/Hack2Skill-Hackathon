@@ -234,8 +234,16 @@ export function detectDeterministicMisconceptions(
   }
 
   if (
-    /\b(23|mid\s*4)[^.\n]{0,40}\b(left|smaller|high\s*=)/i.test(lower) ||
-    /\b(38|mid\s*6)[^.\n]{0,40}\b(right|bigger|greater|low\s*=)/i.test(lower)
+    /\b(?:23|mid\s*=?\s*4)\b[^.\n]{0,45}\b(?:go\s+left|search\s+(?:the\s+)?left|left\s+half|set\s+high\s*=|high\s*=\s*[0-4])\b/i.test(
+      lower
+    ) ||
+    /\b23\s*(?:>|is\s+(?:greater|bigger|larger)\s+than)\s*31\b/i.test(lower) ||
+    /\b31\s*(?:<|is\s+(?:smaller|less)\s+than)\s*23\b/i.test(lower) ||
+    /\b(?:38|mid\s*=?\s*6)\b[^.\n]{0,45}\b(?:go\s+right|search\s+(?:the\s+)?right|right\s+half|set\s+low\s*=|low\s*=\s*[6-9])\b/i.test(
+      lower
+    ) ||
+    /\b38\s*(?:<|is\s+(?:smaller|less)\s+than)\s*31\b/i.test(lower) ||
+    /\b31\s*(?:>|is\s+(?:greater|bigger|larger)\s+than)\s*38\b/i.test(lower)
   ) {
     found.add("wrong_direction");
   }
@@ -263,6 +271,7 @@ export function gradeClaims(
 ): GradeResult {
   const { evidenceOk, verifiedClaims } = verifyEvidence(rawClaims, allLearnerText);
   const expectedMids = REFERENCE_TRACE.steps.map((s) => s.mid); // [4, 6, 5]
+  const expectedVals = REFERENCE_TRACE.steps.map((s) => s.value); // [23, 38, 31]
 
   const matchedSteps: string[] = [];
   const gaps: GapCode[] = [];
@@ -273,7 +282,9 @@ export function gradeClaims(
     matchedSteps.push("Initial bounds: low = 0, high = 8");
   }
 
-  const firstMidOk = verifiedClaims.mids[0] === expectedMids[0];
+  const firstMidOk =
+    verifiedClaims.mids[0] === expectedMids[0] &&
+    verifiedClaims.midValues[0] === expectedVals[0];
   if (firstMidOk) {
     matchedSteps.push("Iteration 1: mid = 4 (value 23)");
   } else {
@@ -287,7 +298,9 @@ export function gradeClaims(
     gaps.push("missing_first_update");
   }
 
-  const secondMidOk = verifiedClaims.mids[1] === expectedMids[1];
+  const secondMidOk =
+    verifiedClaims.mids[1] === expectedMids[1] &&
+    verifiedClaims.midValues[1] === expectedVals[1];
   if (secondMidOk) {
     matchedSteps.push("Iteration 2: mid = 6 (value 38)");
   } else {
@@ -301,7 +314,9 @@ export function gradeClaims(
     gaps.push("missing_second_update");
   }
 
-  const thirdMidOk = verifiedClaims.mids[2] === expectedMids[2];
+  const thirdMidOk =
+    verifiedClaims.mids[2] === expectedMids[2] &&
+    verifiedClaims.midValues[2] === expectedVals[2];
   if (thirdMidOk) {
     matchedSteps.push("Iteration 3: mid = 5 (value 31)");
   } else {
@@ -329,20 +344,28 @@ export function gradeClaims(
   const midsExact =
     verifiedClaims.mids.length === expectedMids.length &&
     verifiedClaims.mids.every((m, idx) => m === expectedMids[idx]);
-
-  // Per Concept Card §3.D: mids [4, 6, 5], low=5 & high=5 updates, final index 5, 3 mids inspected.
-  const correct =
-    evidenceOk &&
-    midsExact &&
-    firstUpdateOk &&
-    secondUpdateOk &&
-    finalIndexOk &&
-    countOk;
+  const midValuesExact =
+    verifiedClaims.midValues.length === expectedVals.length &&
+    verifiedClaims.midValues.every((v, idx) => v === expectedVals[idx]);
 
   const deterministicMisconceptions = detectDeterministicMisconceptions(
     verifiedClaims,
     allLearnerText
   );
+  const noWrongDirection = !deterministicMisconceptions.includes("wrong_direction");
+
+  // Validate all 5 Concept Card §3.C checklist items + comparison direction
+  const correct =
+    evidenceOk &&
+    hasInitialBounds &&
+    midsExact &&
+    midValuesExact &&
+    firstUpdateOk &&
+    secondUpdateOk &&
+    finalIndexOk &&
+    countOk &&
+    noWrongDirection;
+
   const misconceptions = Array.from(
     new Set<Misconception>([
       ...deterministicMisconceptions,

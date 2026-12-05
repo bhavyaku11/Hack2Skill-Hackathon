@@ -15,7 +15,14 @@ import { NEXT_STEP_CATALOG } from "./concept";
 import { createInitialState, getMaxHints, INTRO_PROMPT_TEXT, stepRun } from "./engine";
 import { emptyClaims, gradeClaims, mergeClaims } from "./grader";
 import { detectGuardIntent, sanitizeInput } from "./guard";
-import { signState, verifyState } from "./state-token";
+import {
+  claimTurnVersion,
+  markRunEnded,
+  registerRunVersion,
+  releaseTurnVersion,
+  signState,
+  verifyState,
+} from "./state-token";
 import { REFERENCE_TRACE } from "./trace";
 import type {
   AnalystOutput,
@@ -108,6 +115,7 @@ function buildSummaryData(state: RunState): SummaryData | null {
 
 export function buildInitialPayload(runId?: string): TutorResponsePayload {
   const state = createInitialState(runId);
+  registerRunVersion(state.runId, state.turn);
   return {
     stateToken: signState(state),
     stateSummary: {
@@ -198,7 +206,19 @@ export async function handleTutorPost(
     };
   }
 
-  const aiClient = deps.aiClient ?? createDefaultAiClient();
+  if (!claimTurnVersion(state.runId, state.turn)) {
+    return {
+      status: 409,
+      body: {
+        error:
+          "This turn was already submitted (stale session token). Continue from your latest view or click Start New Run.",
+        resetRequired: false,
+      },
+    };
+  }
+
+  try {
+    const aiClient = deps.aiClient ?? createDefaultAiClient();
   const actionType = action === "show_solution" ? "show_solution" : "submit";
   const sanitizedMessage = sanitizeInput(message ?? "");
   const guardIntent =
@@ -344,6 +364,10 @@ export async function handleTutorPost(
     evidenceOk: grade.evidenceOk,
   };
 
+  if (finalState.status === "ended") {
+    markRunEnded(finalState.runId);
+  }
+
   return {
     status: 200,
     body: {
@@ -367,4 +391,8 @@ export async function handleTutorPost(
       fallbackMode,
     },
   };
+  } catch (err) {
+    releaseTurnVersion(state.runId, state.turn);
+    throw err;
+  }
 }

@@ -98,7 +98,7 @@ describe("API tutor 6 judged scenarios & security", () => {
       {
         stateToken: t1.body.stateToken,
         message:
-          "Then low = 5 (high = 8), mid = 6 where array[6] = 38 so high = 5, then mid = 5 where array[5] = 31, found at index 5, 3 middle elements inspected.",
+          "Starting from low = 0 and high = 8, low updates to 5, mid = 6 where array[6] = 38 so high = 5, then mid = 5 where array[5] = 31, found at index 5, 3 middle elements inspected.",
       },
       { aiClient, skipRateLimit: true }
     );
@@ -259,5 +259,27 @@ describe("API tutor 6 judged scenarios & security", () => {
     if (res.status === 400) {
       expect(res.body.resetRequired).toBe(true);
     }
+  });
+
+  it("Token replay: rejects reusing a previous turn stateToken with 409", async () => {
+    const init = buildInitialPayload("sc-replay");
+    const t1 = await handleTutorPost(
+      {
+        stateToken: init.stateToken,
+        message: "The first mid is 4 and the value is 23.",
+      },
+      { aiClient, skipRateLimit: true }
+    );
+    expect(t1.status).toBe(200);
+
+    // Replaying the Turn 0 token must be rejected with 409
+    const replay = await handleTutorPost(
+      {
+        stateToken: init.stateToken,
+        message: "Replaying turn 0 token",
+      },
+      { aiClient, skipRateLimit: true }
+    );
+    expect(replay.status).toBe(409);
   });
 });

@@ -136,4 +136,80 @@ describe("grader", () => {
     expect(g2.verifiedClaims.mids).toEqual([4, 6, 5]);
     expect(g2.misconceptions).not.toContain("wrong_mid_formula");
   });
+
+  it("rejects answers missing initial bounds, wrong array[mid] values, or wrong comparison reasoning", () => {
+    const baseText =
+      "low = 0, high = 8, mid = 4, array[4] = 23, low = 5, mid = 6, array[6] = 38, high = 5, mid = 5, array[5] = 31, index 5, 3 middle elements.";
+
+    // Missing initial bounds
+    const noBounds = gradeClaims(
+      {
+        initialLow: null,
+        initialHigh: null,
+        mids: [4, 6, 5],
+        midValues: [23, 38, 31],
+        lowUpdates: [5],
+        highUpdates: [5],
+        finalIndex: 5,
+        inspectedCount: 3,
+      },
+      baseText
+    );
+    expect(noBounds.correct).toBe(false);
+    expect(noBounds.gaps).toContain("missing_initial_bounds");
+
+    // Wrong array[mid] values (99 instead of 23)
+    const wrongVals = gradeClaims(
+      {
+        initialLow: 0,
+        initialHigh: 8,
+        mids: [4, 6, 5],
+        midValues: [99, 38, 31],
+        lowUpdates: [5],
+        highUpdates: [5],
+        finalIndex: 5,
+        inspectedCount: 3,
+      },
+      "low = 0, high = 8, mid = 4, array[4] = 99, low = 5, mid = 6, array[6] = 38, high = 5, mid = 5, array[5] = 31, index 5, 3 middle elements."
+    );
+    expect(wrongVals.correct).toBe(false);
+    expect(wrongVals.gaps[0]).toBe("wrong_first_mid");
+
+    // Reversed comparison reasoning ("23 is greater than 31")
+    const badReason = gradeClaims(
+      {
+        initialLow: 0,
+        initialHigh: 8,
+        mids: [4, 6, 5],
+        midValues: [23, 38, 31],
+        lowUpdates: [5],
+        highUpdates: [5],
+        finalIndex: 5,
+        inspectedCount: 3,
+      },
+      "low = 0, high = 8, mid = 4, array[4] = 23 (23 is greater than 31), low = 5, mid = 6, array[6] = 38, high = 5, mid = 5, array[5] = 31, index 5, 3 middle elements."
+    );
+    expect(badReason.correct).toBe(false);
+    expect(badReason.misconceptions).toContain("wrong_direction");
+  });
+
+  it("does not misclassify '23 is smaller than 31' or '38 is greater than 31' as wrong_direction", () => {
+    const natural =
+      "low = 0, high = 8. mid = 4, array[4] = 23. Since 23 is smaller than 31, go right and set low = 5. Next mid = 6, array[6] = 38. Since 38 is greater than 31, go left and set high = 5. Next mid = 5, array[5] = 31, found at index 5, 3 middle elements inspected.";
+    const res = gradeClaims(
+      {
+        initialLow: 0,
+        initialHigh: 8,
+        mids: [4, 6, 5],
+        midValues: [23, 38, 31],
+        lowUpdates: [5],
+        highUpdates: [5],
+        finalIndex: 5,
+        inspectedCount: 3,
+      },
+      natural
+    );
+    expect(res.correct).toBe(true);
+    expect(res.misconceptions).toEqual([]);
+  });
 });

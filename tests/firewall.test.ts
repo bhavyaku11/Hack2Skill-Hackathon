@@ -78,4 +78,29 @@ describe("firewall", () => {
       ).ok
     ).toBe(true);
   });
+
+  it("blocks spelled-out numbers and ordinal paraphrases", () => {
+    const empty = emptyClaims();
+    expect(
+      checkAnswerLeak("It is at position five.", "HINT_2", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("Check the fifth position.", "HINT_1", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("Your next mid is six.", "HINT_2", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("The search takes three iterations.", "HINT_2", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("Compare thirty-eight against 31.", "HINT_2", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("Try mid is four or twenty-three.", "HINT_1", empty).ok
+    ).toBe(false);
+    expect(
+      checkAnswerLeak("Then low becomes five.", "HINT_1", empty).ok
+    ).toBe(false);
+  });
 });

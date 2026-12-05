@@ -30,4 +30,24 @@ describe("state-token", () => {
     expect(verifyState("")).toBeNull();
     expect(verifyState("abc")).toBeNull();
   });
+
+  it("requires SESSION_SECRET in production instead of falling back to an ephemeral key", () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = env.NODE_ENV;
+    const prevSecret = env.SESSION_SECRET;
+    try {
+      env.NODE_ENV = "production";
+      delete env.SESSION_SECRET;
+      expect(() => signState(createInitialState("prod-check"))).toThrow(
+        /SESSION_SECRET/
+      );
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+      if (prevSecret === undefined) {
+        delete env.SESSION_SECRET;
+      } else {
+        env.SESSION_SECRET = prevSecret;
+      }
+    }
+  });
 });
