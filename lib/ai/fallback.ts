@@ -193,7 +193,9 @@ export function extractClaimsRegex(rawText: string): AnalystOutput {
     if (hi < 8 && !claims.highUpdates.includes(hi)) claims.highUpdates.push(hi);
   }
 
-  const misconceptions = detectDeterministicMisconceptions(claims, rawText);
+  const misconceptions = detectDeterministicMisconceptions(claims, rawText, {
+    singleTurnOnly: true,
+  });
 
   const hasAnyNumber = /\d/.test(normalized);
   const hasTopicSignal = BINARY_SEARCH_TOPIC_RE.test(normalized);

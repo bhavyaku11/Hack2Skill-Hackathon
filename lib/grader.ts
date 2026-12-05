@@ -183,7 +183,8 @@ export function verifyEvidence(
 
 export function detectDeterministicMisconceptions(
   claims: LearnerClaims,
-  allLearnerText: string
+  allLearnerText: string,
+  options: { singleTurnOnly?: boolean } = {}
 ): Misconception[] {
   const lower = allLearnerText.toLowerCase();
   const found = new Set<Misconception>();
@@ -223,6 +224,7 @@ export function detectDeterministicMisconceptions(
   }
 
   if (
+    !options.singleTurnOnly &&
     claims.mids.length > 0 &&
     claims.mids[0] !== 4 &&
     !found.has("one_based_indexing") &&
@@ -239,6 +241,7 @@ export function detectDeterministicMisconceptions(
   }
 
   if (
+    !options.singleTurnOnly &&
     claims.inspectedCount !== null &&
     claims.inspectedCount !== REFERENCE_TRACE.inspected &&
     (claims.mids.includes(4) || claims.finalIndex === 5)
@@ -345,7 +348,7 @@ export function gradeClaims(
       ...deterministicMisconceptions,
       ...analystMisconceptions,
     ])
-  );
+  ).filter((m) => !(correct && m === "wrong_mid_formula"));
 
   return {
     correct,

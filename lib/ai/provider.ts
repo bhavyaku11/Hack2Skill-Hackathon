@@ -55,9 +55,9 @@ export class GeminiAiClient implements AiClient {
   constructor() {
     this.apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
     this.primaryModel =
-      process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
+      process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
     this.fallbackModel =
-      process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.5-flash-lite";
+      process.env.GEMINI_FALLBACK_MODEL?.trim() || "gemini-3.5-flash";
   }
 
   async generateStructuredJson<T>(req: StructuredAiRequest<T>): Promise<T> {
@@ -107,6 +107,8 @@ export class GeminiAiClient implements AiClient {
         return validated.data;
       } catch (err) {
         lastError = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`[Midpoint AI] attempt failed on ${model}: ${msg.slice(0, 180)}`);
       }
     }
 

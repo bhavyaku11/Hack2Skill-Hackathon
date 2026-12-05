@@ -134,5 +134,6 @@ describe("grader", () => {
     const g2 = gradeClaims(turn2, fullText);
     expect(g2.correct).toBe(true);
     expect(g2.verifiedClaims.mids).toEqual([4, 6, 5]);
+    expect(g2.misconceptions).not.toContain("wrong_mid_formula");
   });
 });

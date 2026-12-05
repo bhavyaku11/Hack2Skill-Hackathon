@@ -31,6 +31,11 @@ describe("fallback & AI safety pipeline", () => {
     expect(p3.intent).toBe("attempt");
     expect(p3.misconceptions).toContain("linear_scan");
     expect(p3.claims.inspectedCount).toBe(6);
+
+    const turn2Continuation = extractClaimsRegex(
+      "Okay, low = 5 and high = 8, so mid = 6 where array[6] = 38. Since 31 is smaller, high = 5. Next mid = 5 where array[5] = 31, found at index 5 after 3 middle elements inspected."
+    );
+    expect(turn2Continuation.misconceptions).not.toContain("wrong_mid_formula");
   });
 
   it("ensures every fallback hint/clarify/redirect/summary message passes checkAnswerLeak", () => {
